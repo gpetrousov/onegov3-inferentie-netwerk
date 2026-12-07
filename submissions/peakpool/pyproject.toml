@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "peakpool"
+version = "0.1.0"
+description = "PeakPool: shared GPU capacity between government organisations, settled in credits (OneGov #3, challenge 1)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+dependencies = [
+  # The starter package in /tooling (imported as `inferentienet`). We reuse it, we never edit it.
+  "onegov3-inferentie-netwerk-tooling",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.4"]
+
+# uv resolves the starter from the repo; with pip, install /tooling first (see README).
+[tool.uv.sources]
+onegov3-inferentie-netwerk-tooling = { path = "../../tooling", editable = true }
+
+[tool.setuptools.packages.find]
+include = ["peakpool*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
