@@ -31,11 +31,11 @@ Steps 0 to 6 run as one scenario on one simulated clock (the core fixture). Step
 
 | `participant` | Roles (`requesting_org` values) | Track | ondergrens in fixture |
 | --- | --- | --- | --- |
-| `rijk` (fictief) | `ministerie`, `uitvoering` | `credit` | −100 credits |
+| `staat` (fictief) | `ministerie`, `uitvoering` | `credit` | −100 credits |
 | `provincie` | `provincie` | `credit` | −100 credits |
 | `gemeenten` | `gemeenten` | `money` | not used (money track) |
 
-`rijk` is one fictitious legal person with two roles and two sub-accounts. It illustrates the governance rule that two roles of one legal person settle internally. It is not a real organisation and maps to none. **(proposal: participant ids, tracks, and −100 as a stand-in for "10% of capacity opened per quarter", far below any balance in this demo)**
+`staat` is one fictitious legal person with two roles and two sub-accounts. It illustrates the governance rule that two roles of one legal person settle internally. It is not a real organisation and maps to none. **(proposal: participant ids, tracks, and −100 as a stand-in for "10% of capacity opened per quarter", far below any balance in this demo)**
 
 All balances start at 0.00 credits.
 
@@ -128,7 +128,7 @@ Seeded own jobs on `uitv-dc1` finish at **10:30, 11:10 and 11:45**, one GPU each
 | Input | Value |
 | --- | --- |
 | Time | 10:00:00 |
-| `requesting_org` / `participant` | `ministerie` / `rijk` |
+| `requesting_org` / `participant` | `ministerie` / `staat` |
 | `data_class` | missing |
 | `urgency` | `interactief` |
 | `task_type` | `classificeren` |
@@ -154,7 +154,7 @@ Seeded own jobs on `uitv-dc1` finish at **10:30, 11:10 and 11:45**, one GPU each
 | --- | --- |
 | Time | 10:00:30 |
 | Request id (fixture) | `B1` |
-| `requesting_org` / `participant` | `uitvoering` / `rijk` |
+| `requesting_org` / `participant` | `uitvoering` / `staat` |
 | `data_class` | `bijzonder` |
 | `urgency` | `batch` |
 | `task_type` / `size_class` | `analyse` / `groot` |
@@ -173,7 +173,7 @@ Assertion at 10:01: home queue of `uitv-dc1` = `[B1]`.
 | `prov-dc1` | "**bijzonder never leaves its owner**" |
 | `gem-dc1` | "**bijzonder never leaves its owner**" |
 
-Note: `min-dc1` belongs to the same legal person (`rijk`) and is still rejected. The owner is the role, not the legal person.
+Note: `min-dc1` belongs to the same legal person (`staat`) and is still rejected. The owner is the role, not the legal person.
 
 **Settlement:** none (own work).
 
@@ -185,7 +185,7 @@ Note: `min-dc1` belongs to the same legal person (`rijk`) and is still rejected.
 | --- | --- |
 | Time | 10:01:00 |
 | Request id (fixture) | `I1` |
-| `requesting_org` / `participant` | `uitvoering` / `rijk` |
+| `requesting_org` / `participant` | `uitvoering` / `staat` |
 | `data_class` | `intern` |
 | `urgency` | `batch` |
 | `task_type` / `size_class` | `samenvatten` / `middel` |
@@ -214,7 +214,7 @@ Gain 69 min, above the batch minimum gain of 10 min, so the request moves.
 | `executed_share` | 1.0 |
 | `credits` | 20 × 0.04 + 2 × 0.10 = **1.00** |
 
-**Settlement:** both sides on the credit track, requester stays above its ondergrens: credits. `rijk` −1.00, `provincie` +1.00.
+**Settlement:** both sides on the credit track, requester stays above its ondergrens: credits. `staat` −1.00, `provincie` +1.00.
 
 **Simulated:** both gateways, the cross-organisation call (M1), node status, token counts. Slot confirmation is described, not built: in the demo, admission is the check "free capacity opened to the network" at the receiving node.
 
@@ -226,7 +226,7 @@ A second `bijzonder` request arrives while B1 waits.
 | --- | --- |
 | Time | 10:20:00 |
 | Request id (fixture) | `B2` |
-| `requesting_org` / `participant` | `uitvoering` / `rijk` |
+| `requesting_org` / `participant` | `uitvoering` / `staat` |
 | `data_class` / `urgency` | `bijzonder` / `batch` |
 | `task_type` / `size_class` | `analyse` / `groot` |
 | Tokens | 2,000,000 in, 200,000 out |
@@ -247,7 +247,7 @@ B2 starts 35 minutes earlier because I1 left. The counterfactual is printed as a
 | Field | B1 | B2 |
 | --- | --- | --- |
 | `decision` | `run_home` | `run_home` |
-| `executing_node` / `executing_participant` | `uitv-dc1` / `rijk` | `uitv-dc1` / `rijk` |
+| `executing_node` / `executing_participant` | `uitv-dc1` / `staat` | `uitv-dc1` / `staat` |
 | `routing_reason` | "**bijzonder never leaves its owner**; waited in home queue, started 10:30" | "**bijzonder never leaves its owner**; waited in home queue, started 11:10" |
 | `rejected_nodes` | as in step 2 | same three nodes, same reason |
 | `credits` | 5 × 0.12 + 0.5 × 0.26 = **0.73** | 2 × 0.12 + 0.2 × 0.26 = **0.292** |
@@ -262,7 +262,7 @@ Run `settle()` on the log of steps 0 to 4.
 
 | Output | Expected |
 | --- | --- |
-| `balances` | `rijk` −1.00, `provincie` +1.00, `gemeenten` 0.00 |
+| `balances` | `staat` −1.00, `provincie` +1.00, `gemeenten` 0.00 |
 | Sum of balances | **0.00** |
 | `money_lines` | `[]` |
 | `internal_lines` | `[]` |
@@ -278,8 +278,8 @@ Printed at 10:05, from the same node status the router reads.
 ```
 SIMULATED: occupancy at 10:05 (no real capacity figures)
 node      participant  gpus  busy  free  opened  guest_in_use  reserve_window  queue
-uitv-dc1  rijk         8     8     0     0       0             closed          1
-min-dc1   rijk         4     4     0     1       0             closed          0
+uitv-dc1  staat        8     8     0     0       0             closed          1
+min-dc1   staat        4     4     0     1       0             closed          0
 prov-dc1  provincie    4     2     2     2       1             closed          0
 gem-dc1   gemeenten    2     0     2     1       0             closed          0
 ```
@@ -297,7 +297,7 @@ Fixture at 14:00: `uitv-dc1` 8 of 8 busy, including its kritiek reserve GPU, whi
 | Input | Value |
 | --- | --- |
 | Request id | `K1` |
-| `requesting_org` / `participant` | `uitvoering` / `rijk` |
+| `requesting_org` / `participant` | `uitvoering` / `staat` |
 | `data_class` / `urgency` | `intern` / `kritiek` |
 | `task_type` / `size_class` | `analyse` / `groot` |
 | Tokens | 500,000 in, 100,000 out |
@@ -334,12 +334,12 @@ Expected completion: home 15:40:20, `uitv-dc1` 15:00:20. Gain 40 min, above the 
 | Field | Value |
 | --- | --- |
 | `decision` | `run_network` |
-| `executing_node` / `executing_participant` | `uitv-dc1` / `rijk` |
+| `executing_node` / `executing_participant` | `uitv-dc1` / `staat` |
 | `routing_reason` | "no free home GPU; **vertrouwelijk on dedicated MIG slice** at uitv-dc1, gain 40 min ≥ 2 s" |
 | `rejected_nodes` | `[{"node": "min-dc1", "reason": "vertrouwelijk needs a dedicated MIG slice or GPU: none free"}, {"node": "gem-dc1", "reason": "vertrouwelijk: no processing agreement with provincie"}]` |
 | `credits` | 1 × 0.04 + 0.2 × 0.10 = **0.06** |
 
-**Settlement:** credits. `provincie` −0.06, `rijk` +0.06. Running balances: `rijk` −0.94, `provincie` +0.94.
+**Settlement:** credits. `provincie` −0.06, `staat` +0.06. Running balances: `staat` −0.94, `provincie` +0.94.
 
 **Simulated:** the MIG slice and the processing agreement are config flags; slicing is described, not built.
 
@@ -358,14 +358,14 @@ This uses the worked example from the token table. Fixture at 15:30: `min-dc1` h
 | Field | Value |
 | --- | --- |
 | `decision` | `run_network` |
-| `executing_node` / `executing_participant` | `min-dc1` / `rijk` |
+| `executing_node` / `executing_participant` | `min-dc1` / `staat` |
 | `routing_reason` | "**own node has no model of class groot**; earliest completion at min-dc1" |
 | `rejected_nodes` | `[{"node": "uitv-dc1", "reason": "no free capacity opened to the network"}, {"node": "gem-dc1", "reason": "model class groot not hosted"}]` |
 | `credits` | 20 × 0.12 + 2 × 0.26 = **2.92** |
 
 This is batch work, so it is ordinary routing, not the kritiek missing-model exception.
 
-**Settlement:** credits. `provincie` −2.92, `rijk` +2.92. Running balances: `rijk` +1.98, `provincie` −1.98, sum 0.00. Both stay above −100.
+**Settlement:** credits. `provincie` −2.92, `staat` +2.92. Running balances: `staat` +1.98, `provincie` −1.98, sum 0.00. Both stay above −100.
 
 **Simulated:** token counts, node status.
 
@@ -376,7 +376,7 @@ Fixture at 16:00: `uitv-dc1` 8 of 8 busy until 16:50; `min-dc1` has 1 free GPU o
 | Input | Value |
 | --- | --- |
 | Request id | `S1` |
-| `requesting_org` / `participant` | `uitvoering` / `rijk` |
+| `requesting_org` / `participant` | `uitvoering` / `staat` |
 | `data_class` / `urgency` | `intern` / `batch` |
 | `task_type` / `size_class` | `samenvatten` / `middel` |
 | Tokens | 4,000,000 in, 400,000 out |
@@ -387,14 +387,14 @@ Expected completion: home 17:20, `min-dc1` 16:30. Gain 50 min.
 | Field | Value |
 | --- | --- |
 | `decision` | `run_network` |
-| `executing_node` / `executing_participant` | `min-dc1` / `rijk` |
+| `executing_node` / `executing_participant` | `min-dc1` / `staat` |
 | `routing_reason` | "no free home GPU; earliest completion at min-dc1 (16:30 vs 17:20 at home), gain 50 min ≥ 10 min" |
 | `rejected_nodes` | `[{"node": "prov-dc1", "reason": "no free capacity opened to the network"}, {"node": "gem-dc1", "reason": "model class middel not hosted"}]` |
 | `credits` | 4 × 0.04 + 0.4 × 0.10 = **0.20** |
 
-**Settlement:** internal. Balances unchanged (`rijk` stays +1.98). One `internal_lines` entry: sub-account `uitvoering` −0.20, sub-account `ministerie` +0.20, management information only, no money.
+**Settlement:** internal. Balances unchanged (`staat` stays +1.98). One `internal_lines` entry: sub-account `uitvoering` −0.20, sub-account `ministerie` +0.20, management information only, no money.
 
-**Simulated:** the legal person `rijk` and its sub-accounts.
+**Simulated:** the legal person `staat` and its sub-accounts.
 
 ### Step 11. Money track (extra)
 
@@ -426,7 +426,7 @@ Fixture at 16:30: `gem-dc1` 2 of 2 busy until 18:00; `prov-dc1` has 1 free GPU o
 
 | Output | Expected |
 | --- | --- |
-| `balances` | `rijk` +1.98, `provincie` −1.98, `gemeenten` 0.00 |
+| `balances` | `staat` +1.98, `provincie` −1.98, `gemeenten` 0.00 |
 | Sum | **0.00** |
 | `internal_lines` | 1 (step 10) |
 | `money_lines` | 1 (step 11), 0.48 EUR |
@@ -442,7 +442,7 @@ If only steps 0 to 6 run, the check in step 5 applies instead.
 
 The docs leave these open. Each value above is a proposal for the demo fixture and can change without changing any rule.
 
-1. Participant ids and tracks: `rijk` (credit, roles `ministerie` and `uitvoering`), `provincie` (credit), `gemeenten` (money).
+1. Participant ids and tracks: `staat` (credit, roles `ministerie` and `uitvoering`), `provincie` (credit), `gemeenten` (money).
 2. ondergrens of −100 credits in the fixture, as a stand-in for 10% of capacity opened per quarter.
 3. Node ids, GPU counts, models per node, dedicated MIG flags and processing agreements.
 4. Task type names and their size classes (replace with the starter's `task_models`).
