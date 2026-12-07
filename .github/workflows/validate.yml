@@ -43,3 +43,28 @@ jobs:
           python -m inferentienet.router --org gemeenten --data-class vertrouwelijk --task chat --load uvo-rc1=0.95
           python -m inferentienet.simulate --scenario drukke-dag --compare
           python examples/federation_demo.py
+
+  peakpool:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install starter tooling and peakpool
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e tooling
+          pip install -e "submissions/peakpool[dev]"
+
+      - name: Lint with ruff
+        working-directory: submissions/peakpool
+        run: ruff check .
+
+      - name: Run peakpool tests
+        working-directory: submissions/peakpool
+        run: pytest -v
