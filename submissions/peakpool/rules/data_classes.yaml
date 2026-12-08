@@ -5,6 +5,7 @@
 #   processing_agreement on another organisation's node, the requester and the node owner need a processing agreement
 #   dedicated_slice      only on a dedicated MIG slice or GPU, never in a shared batch
 #   personal_data        the class may contain personal data (decides whether an external provider needs a processing agreement)
+#                        Proposal, not in governance.md: openbaar and intern are assumed to hold no personal data.
 # A request without a data class, or with a class not listed here, is refused (fail closed).
 simulated: true
 
