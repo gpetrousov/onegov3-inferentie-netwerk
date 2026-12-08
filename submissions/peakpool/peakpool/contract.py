@@ -25,6 +25,7 @@ class Request:
     tokens_in: int
     tokens_out: int
     arrival_s: float = 0.0  # queue order within an urgency class
+    max_price_eur: float | None = None  # a filter on nodes, never a priority
 
 
 @dataclass
