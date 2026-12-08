@@ -1,21 +1,18 @@
 # PeakPool docs
 
-Working documents for the PeakPool submission. They restructure [governance.md](../governance.md), which is the leading document, and add no rules of their own. All figures are simulated. All organisations in examples are fictitious roles from the starter repository.
+Start here if you review the PeakPool submission. All figures are simulated, and every organisation is a fictitious role from the starter repository. [governance.md](../governance.md) is the leading document. The other files explain it and add no rules of their own.
 
-| File | Use it for |
-| --- | --- |
-| [../CLAUDE.md](../CLAUDE.md) | Start here: what the project is, hard invariants, working rules, where things live |
-| [../governance.md](../governance.md) | Full model: legal vehicle, routing, allocation, settlement, governance, EIF, prototype plan, pitch focus, 15 lawyer questions, citation check, sources |
-| [process-logic.md](process-logic.md) | Build spec: request flow, receiving node, pause rule, settlement of one request, token table, cost tariff, parameters, log line |
-| [interface-contract.md](interface-contract.md) | Log line fields and the functions shared by runtime and rules code |
-| [requirements.md](requirements.md) | Brief requirements with build priority, deviations from the starter, build list, top risks |
-| [decisions.md](decisions.md) | Every decision with its legal or brief reason, and the alternatives we rejected |
-| [lawyer-questions.md](lawyer-questions.md) | The 7 lawyer questions that can change code, each with its config switch |
-| [demo-script.md](demo-script.md) | Demo steps with input, expected decision, reason and credits per step: the spec the demo tests are written against |
-| [team-plan.md](team-plan.md) | Roles, core demo, 12 board cards, checkpoints |
-| [token-table-method.md](token-table-method.md) | Where the credits per 1M tokens come from |
-| [surf-analogue.md](surf-analogue.md) | SURF cooperative and its SBU unit as background for the normalised credit |
+## Reading order
 
-Legal and policy sources with their check status are in governance.md (sections Citation check and Sources). Benchmark sources are in token-table-method.md.
+| # | File | What you get |
+| --- | --- | --- |
+| 1 | [../README.md](../README.md) | What PeakPool does, what is built, how to run the tests |
+| 2 | [../governance.md](../governance.md), section "The model on one page" | The whole model on one page; the rest of the file gives the legal vehicle and its reasons, routing, allocation, settlement and governance |
+| 3 | [process-logic.md](process-logic.md) | How one request is routed and settled, step by step, and which numbers are parameters |
+| 4 | [demo-script.md](demo-script.md) | The demo steps with their expected results; the tests are written against them |
+| 5 | [lawyer-questions.md](lawyer-questions.md) | What is not decided yet, and which configuration switch changes if a lawyer says no |
+| 6 | [token-table-method.md](token-table-method.md) | Where the credits per 1M tokens come from |
+
+The rules themselves are configuration in [../rules/](../rules/): change a value there and an outcome changes. Legal and policy sources with their check status are in governance.md (sections Citation check and Sources).
 
 Licence: CC BY 4.0. Material from the starter repository is credited to GovTechNL and contributors, with our changes marked.
