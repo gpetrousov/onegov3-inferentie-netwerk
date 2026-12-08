@@ -38,6 +38,7 @@ class NodeRules:
     dedicated_slice: bool
     processing_agreements: list[str]
     leased_to: str | None
+    pauses_this_month: int
     # external providers only
     procurement_contracts: list[str] = field(default_factory=list)
     external_flags: dict[str, bool] = field(default_factory=dict)
@@ -106,6 +107,7 @@ def load_rules(rules_dir: Path | None = None, world: World | None = None) -> Rul
             dedicated_slice=row["dedicated_slice"],
             processing_agreements=row["processing_agreements"],
             leased_to=row["leased_to"],
+            pauses_this_month=row["pauses_this_month"],
         )
         if site.kind in external["external_kinds"]:
             provider = external["providers"][sid]
