@@ -1,0 +1,39 @@
+# Where each data class may run (governance.md, data class table). SIMULATED rule set for the prototype.
+#   own_node             a node of the requesting organisation itself (the role, not the legal person)
+#   other_organisation   a node of another organisation in the network, also another sub-account of the same legal person
+#   external             a provider outside government; the starter's research site counts as external too
+#   processing_agreement on another organisation's node, the requester and the node owner need a processing agreement
+#   dedicated_slice      only on a dedicated MIG slice or GPU, never in a shared batch
+#   personal_data        the class may contain personal data (decides whether an external provider needs a processing agreement)
+# A request without a data class, or with a class not listed here, is refused (fail closed).
+simulated: true
+
+classes:
+  openbaar:
+    own_node: true
+    other_organisation: true
+    external: true
+    processing_agreement: false
+    dedicated_slice: false
+    personal_data: false
+  intern:
+    own_node: true
+    other_organisation: true
+    external: true
+    processing_agreement: false
+    dedicated_slice: false
+    personal_data: false
+  vertrouwelijk:
+    own_node: true
+    other_organisation: true
+    external: false
+    processing_agreement: true
+    dedicated_slice: true
+    personal_data: true
+  bijzonder:
+    own_node: true
+    other_organisation: false     # never leaves its owner (a leased node only if lawyer question 8 says yes)
+    external: false
+    processing_agreement: false
+    dedicated_slice: false
+    personal_data: true

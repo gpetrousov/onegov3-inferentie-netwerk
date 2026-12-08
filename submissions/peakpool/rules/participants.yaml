@@ -1,0 +1,45 @@
+# Participant register: who settles how (governance.md, settlement). SIMULATED, fictitious roles only.
+# A participant is one legal person. Its sub_accounts are the starter's organisation ids (roles).
+# Work between sub-accounts of one legal person is internal: no balance change.
+# track: credit or money, chosen per year. A participant without own nodes (start mode) may only use money.
+# tariff_inputs: yearly cost inputs for the shared cost formula, in EUR (fictief). null = not entered yet.
+simulated: true
+year: 2026
+
+participants:
+  staat:
+    name: Staat (fictief)
+    sub_accounts: [ministerie, uitvoering]
+    track: {2026: credit}
+    tariff_inputs:
+      depreciation: null
+      electricity_and_cooling: null
+      datacenter_space: null
+      staff: null
+      licences: null
+      overhead: null
+      financing: null
+  provincie:
+    name: Provincie (fictief)
+    sub_accounts: [provincie]
+    track: {2026: credit}
+    tariff_inputs:
+      depreciation: null
+      electricity_and_cooling: null
+      datacenter_space: null
+      staff: null
+      licences: null
+      overhead: null
+      financing: null
+  gemeenten:
+    name: Gemeentelijke samenwerking (fictief)
+    sub_accounts: [gemeenten]
+    track: {2026: money}
+    tariff_inputs:
+      depreciation: null
+      electricity_and_cooling: null
+      datacenter_space: null
+      staff: null
+      licences: null
+      overhead: null
+      financing: null

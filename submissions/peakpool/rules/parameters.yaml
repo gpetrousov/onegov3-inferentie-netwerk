@@ -1,0 +1,75 @@
+# PeakPool parameters: every tunable value of the rules, in one file.
+# All values are SIMULATED proposals to test (governance.md, Parameters). Code never holds these numbers.
+# The loader (peakpool/plugins/rules.py) refuses the whole rule set if a value is missing or out of range.
+simulated: true
+
+ondergrens:                        # negative credit balance limit. Set by: network council
+  share_of_capacity_opened: 0.10   # limit = this share of the capacity a participant opens to the network
+  recalculated: quarterly
+
+plafond:                           # year-end debt cap. Set by: network council
+  share_of_annual_turnover: 0.05   # turnover = hours given + hours received. 0 = full zeroing (fallback)
+
+min_gain_s:                        # a request moves only if it finishes at least this much earlier. Set by: operations team
+  interactief: 2                   # seconds
+  batch: 600                       # seconds (10 minutes)
+
+kritiek:
+  missing_model_max_host_share: 0.10   # missing-model exception: at most this share of the host's GPUs. Set by: network council
+  quota_per_participant: null          # not set yet (network council); null = not enforced in the prototype
+
+pause:                             # pause rule on a lent reserve. Set by: council, change approved by two operators
+  move_offer_after_min: 30         # after this many minutes the router offers to move the rest
+  council_review_after_pauses_per_month: 5
+
+tariff:                            # cost tariff formula inputs that are the same for everyone
+  utilisation_norm: 0.60           # tariff = yearly cost / (norm x available hours). Set by: network council
+  depreciation_years: [4, 5]       # allowed depreciation period for GPUs, in years
+  components: [depreciation, electricity_and_cooling, datacenter_space, staff, licences, overhead, financing]
+
+token_table:
+  max_change_per_quarter: 0.20     # quarterly review may move a rate by at most this share
+  node_deviation_review: 0.30      # a node deviating more than this from the network rate is reviewed by the council
+
+emergency_mode:                    # described, not built
+  max_hours: 72
+  extensions_by_operations_team: 1
+
+escalation:
+  operator_dispute_working_days: 1
+
+log:
+  # Lawyer question 9: joint controllers for the routing log, and how long it may be kept.
+  # If the answer is no or shorter: drop fields from this list, change retention.
+  retention: until_year_end_reconciliation_approved
+  fields: [simulated, request_id, ts, requesting_org, participant, executing_node, executing_participant,
+           data_class, urgency, task_type, size_class, model, model_reason, decision, routing_reason,
+           rejected_nodes, tokens_in, tokens_out, executed_share, credits]
+
+# Lawyer switches. Each one has the default we build now and what changes if the lawyers say no.
+# Question numbers refer to governance.md, section Questions for the lawyers.
+switches:
+  # Q1: is the hour-for-hour exchange between separate legal persons taxable (VAT) or against the Wet markt en overheid?
+  # If yes: "fallback" = money between separate legal persons, monthly, gross invoices, net payment;
+  # credits only inside one legal person; tracks, plafond and ondergrens stop applying.
+  settlement_mode: credits             # credits | fallback
+
+  # Q6: do budget rules allow credits, carry-over and pro rata payment above the cap?
+  # If no: set plafond.share_of_annual_turnover to 0 and/or settle debt quarterly.
+  settlement_frequency: yearly         # yearly | quarterly
+
+  # Q7: does the cost formula follow Dutch calculation rules (components, depreciation, 60% norm)?
+  # If no: change tariff.components or tariff.utilisation_norm above, or set this to true.
+  use_actual_utilisation: false
+
+  # Q8: does a leased node under the owner's control stay within the owner's domain (art. 67 AWR)?
+  # If yes: set to true and give the node `leased_to: <owner>` in nodes.yaml; only that owner's bijzonder may run there.
+  leased_nodes_allowed: false
+
+  # Q10: does running a high-risk task on another participant's node change AI Act duties?
+  # Described, not built. If needed: true = high-risk requests go only to nodes with keeps_deployer_logs in nodes.yaml.
+  high_risk_log_filter_enabled: false
+
+  # Q13: may the operations team pause others' work in emergency mode under a convenant?
+  # Described, not built. If no: stays false, and kritiek leaves home only under the missing-model exception.
+  emergency_mode_enabled: false

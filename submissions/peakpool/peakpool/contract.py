@@ -1,6 +1,7 @@
 """Shared types between the rule checks and settlement (Tatiana) and routing (Yannis). Simulated data only.
 
-A rule check:  check(request, node, params) -> ("allow" | "deny" | "wait", reason)
+A rule check:  check(request, node, rules, ...) -> ("allow" | "deny" | "wait", reason), in peakpool/plugins/.
+               Live node state (free GPUs, guests in use, clock) is a NodeStatus in plugins/capacity.py.
 The log:       one LogRecord per request, written as one JSON line; settle() reads it.
 """
 
@@ -37,7 +38,6 @@ class Node:
     kind: str = "overheid"  # overheid | commercieel
     flags: list[str] = field(default_factory=list)  # e.g. dedicated_slice (needed for vertrouwelijk)
     tariff_eur_per_gpu_hour: float = 0.0  # cost tariff, for the money track
-    utilisation: float = 0.0
 
 
 @dataclass
