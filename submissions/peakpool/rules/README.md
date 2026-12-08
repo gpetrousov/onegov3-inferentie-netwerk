@@ -27,7 +27,7 @@ Pure functions in `peakpool/plugins/`, never calling a model, each returning `(o
 | `data_class.py` | `check(request, node, rules)` |
 | `external.py` | `check(request, node, rules)` |
 | `urgency.py` | `queue_order(requests, rules)`, `tier_check(request, node, rules)`, `gain_is_enough(urgency, gain_s, rules)`, `kritiek_may_leave(request, size_class, rules)` |
-| `models.py` | `model_for(request, rules)`, `check(request, node, rules, size_class)` |
+| `models.py` | `check(request, node, rules, size_class)`; the size class comes from `peakpool/router/intake.py` |
 | `participants.py` | `participant_of`, `same_legal_person(a, b, rules)`, `track_of`, `has_own_nodes` |
 | `capacity.py` | `NodeStatus`, `security_check(request, node, rules)`, `check(request, node, rules, status)`, `window_open` |
 | `eligibility.py` | `check(request, node, rules, size_class, status)`: all node checks in the order of `docs/demo-script.md`, first failing reason |

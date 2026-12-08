@@ -49,7 +49,6 @@ class Rules:
     data_classes: dict[str, DataClassRule]
     urgency_rank: dict[str, int]
     size_models: dict[str, str]  # size class -> model id
-    task_models: tuple  # the starter's task table, in order
     external_kinds: list[str]
     external_conditions: dict[str, dict]
     accepted_security_levels: list[str]
@@ -132,7 +131,6 @@ def load_rules(rules_dir: Path | None = None, world: World | None = None) -> Rul
         data_classes=data_classes,
         urgency_rank={u: row["rank"] for u, row in urgency.items()},
         size_models=size_models,
-        task_models=world.policy.task_models,
         external_kinds=external["external_kinds"],
         external_conditions=conditions,
         accepted_security_levels=node_file["accepted_security_levels"],
