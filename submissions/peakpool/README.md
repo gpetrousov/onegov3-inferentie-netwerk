@@ -12,11 +12,11 @@ Government organisations lend each other spare GPU capacity at peak moments and 
 | `peakpool/plugins/` | Rule checks as pure functions | Tatiana |
 | `peakpool/settlement/` | Credits, tariff, ledger, `settle()` | Tatiana |
 | `peakpool/router/`, `gateway/`, `log/` | Routing pipeline, gateways, decision log | Yannis |
-| `governance.md`, `CLAUDE.md`, `docs/` | Design documents (not added yet) | Tatiana |
+| `governance.md`, `docs/` | Design documents (not added yet) | Tatiana |
 
 ## Design documents
 
-The design documents will live in this folder: `governance.md` (the leading document, #42), `CLAUDE.md` (working rules, #46) and `docs/` (process logic, interface contract and the other working docs). Until they land, the shared rule-check signature is in `peakpool/plugins/__init__.py`.
+The design documents will live in this folder: `governance.md` (the leading document, #42) and `docs/` (process logic, interface contract and the other working docs). Until they land, the shared types and the rule-check signature are in `peakpool/contract.py`.
 
 ## Run the tests
 
