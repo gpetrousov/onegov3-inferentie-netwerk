@@ -153,4 +153,4 @@ All values are proposals to test and live in configuration, not in code.
 
 Request id, requesting organisation, executing node, data class, urgency class, task type, model and reason for it, input and output tokens, credits, settlement mode (credits, money, internal), tariff used, energy in kWh, routing reason and rejected nodes, timestamp, signatures of both gateways. Never prompts or outputs.
 
-The prototype's field names are in [interface-contract.md](interface-contract.md). In the prototype, settlement mode and euro amounts are derived by `settle()`, not written in the line, and signatures are described, not built.
+The prototype's field names are in `LogRecord` in [peakpool/contract.py](../peakpool/contract.py). In the prototype, settlement mode and euro amounts are derived by `settle()`, not written in the line, and signatures are described, not built.
