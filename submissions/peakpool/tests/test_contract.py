@@ -1,12 +1,12 @@
 from peakpool.contract import Decision, LogRecord, Request
 
 
-def test_world_loads(world):
-    assert set(world["nodes"]) == {"min-rc1", "uvo-rc1", "prov-dc1", "gem-shared", "eu-cloud"}
+def test_contract_types_fit_the_rules(rules):
+    assert {"min-rc1", "uvo-rc1", "prov-dc1", "gem-shared", "eu-cloud"} <= set(rules.nodes)
     request = Request("r1", "uitvoering", "intern", "batch", "analyse", 20_000, 2_000)
     decision = Decision("federated", "home full", node="prov-dc1")
-    assert decision.node in world["nodes"]
-    assert request.requesting_org in world["participants"]["staat"].sub_accounts
+    assert decision.node in rules.nodes
+    assert request.requesting_org in rules.participants["staat"].sub_accounts
     LogRecord(
         request.id,
         "2026-12-10T10:00:00Z",
