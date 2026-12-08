@@ -1,6 +1,6 @@
 # Demo script with expected results
 
-This is the spec the demo and its tests are written against. Each step gives the input, the expected decision, the reason as the log prints it, and the credits or money line, so that every step can become a test assertion. It adds no rules: the rules come from [governance.md](../governance.md) and [process-logic.md](process-logic.md), which win if this file differs. Field names follow [interface-contract.md](interface-contract.md).
+This is the spec the demo and its tests are written against. Each step gives the input, the expected decision, the reason as the log prints it, and the credits or money line, so that every step can become a test assertion. It adds no rules: the rules come from [governance.md](../governance.md) and [process-logic.md](process-logic.md), which win if this file differs. Field names follow `LogRecord` in [peakpool/contract.py](../peakpool/contract.py).
 
 **Everything here is simulated.** All organisations are the starter's fictitious roles, all sites are the starter's fictitious sites from `data/network.yaml`, and all token counts, times, durations and tariffs are invented test values. No real request, data or capacity figure is used. Every log line has `simulated: true` and every screen and printout says `SIMULATED`.
 
