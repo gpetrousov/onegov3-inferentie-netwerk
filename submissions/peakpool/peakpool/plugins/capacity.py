@@ -49,7 +49,7 @@ def check(request: Request, node: Node, rules: Rules, status: NodeStatus) -> tup
     if request.urgency == "kritiek":
         if status.own_kritiek_waiting > 0:
             return "wait", "host's own kritiek first"
-        cap = math.floor(node.gpus * rules.params.kritiek_missing_model_max_host_share + 1e-9)
+        cap = math.floor(node.gpus * rules.params["kritiek"]["missing_model_max_host_share"] + 1e-9)
         if status.kritiek_guest_gpus_in_use >= cap:
             used = status.kritiek_guest_gpus_in_use
             return "wait", f"missing-model kritiek cap reached ({used} of {cap} GPU)"

@@ -30,7 +30,7 @@ def check(request: Request, node: Node, rules: Rules) -> tuple[str, str]:
 
     if not row.other_organisation and not row.external:
         # Lawyer question 8: a leased node under the owner's control, only if the switch is on.
-        if rules.params.leased_nodes_allowed and nr.leased_to == request.requesting_org:
+        if rules.params["switches"]["leased_nodes_allowed"] and nr.leased_to == request.requesting_org:
             return "allow", f"{dc} on a node leased to {request.requesting_org} (lawyer question 8)"
         return "deny", f"{dc} never leaves its owner"
 

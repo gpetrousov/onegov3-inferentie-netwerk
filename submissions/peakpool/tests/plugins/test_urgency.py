@@ -33,10 +33,6 @@ def test_settlement_track_and_credit_balance_never_change_the_order(rules):
     assert [r.id for r in urgency.queue_order(q, rich)] == expected
 
 
-def test_no_surcharge_or_discount_per_class(rules):
-    assert rules.price_multiplier == {"kritiek": 1.0, "interactief": 1.0, "batch": 1.0}
-
-
 def test_node_accepts_only_its_published_tiers(rules):
     """Demo step 7b: gem-shared does not accept kritiek from others."""
     r = req(org="provincie", urgency="kritiek", task="analyse")

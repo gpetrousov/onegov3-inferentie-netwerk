@@ -24,9 +24,9 @@ def tier_check(request: Request, node: Node, rules: Rules) -> tuple[str, str]:
 
 def gain_is_enough(urgency: str, gain_s: float, rules: Rules) -> tuple[bool, str]:
     """Move only if the request finishes at least min_gain earlier elsewhere."""
-    if urgency not in rules.params.min_gain_s:
+    if urgency not in rules.params["min_gain_s"]:
         return False, f"{urgency} does not move for a time gain"
-    need = rules.params.min_gain_s[urgency]
+    need = rules.params["min_gain_s"][urgency]
     if gain_s >= need:
         return True, f"gain {gain_s:g} s ≥ min_gain {urgency} ({need:g} s)"
     return False, f"gain {gain_s:g} s < min_gain {urgency} ({need:g} s): stays home"
