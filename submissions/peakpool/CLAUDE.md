@@ -67,8 +67,8 @@ submissions/peakpool/
   CLAUDE.md            this file
   governance.md        leading document: legal vehicle, rules, settlement, governance, lawyer questions
   docs/                working docs derived from governance.md (see docs/README.md)
-  rules/               our rule config files, each with its own schema, loader and test
-  peakpool/plugins/    rule checks: check(request, node, params) -> allow | deny | wait, reason
+  rules/               our rule config files, read by peakpool/plugins/rules.py
+  peakpool/plugins/    rule checks: check(request, node, rules, ...) -> allow | deny | wait, reason
   peakpool/settlement/ credits_for, tariff script, settle()
 ```
 
@@ -76,10 +76,9 @@ submissions/peakpool/
 
 1. This file.
 2. [docs/process-logic.md](docs/process-logic.md): what the code must do.
-3. [docs/interface-contract.md](docs/interface-contract.md): log line and functions shared between runtime and rules code.
+3. [peakpool/contract.py](peakpool/contract.py): log line and types shared between runtime and rules code.
 4. [docs/demo-script.md](docs/demo-script.md): demo steps with expected results.
-5. [docs/requirements.md](docs/requirements.md) and [docs/team-plan.md](docs/team-plan.md).
-6. [governance.md](governance.md) and [docs/decisions.md](docs/decisions.md) when you need the reason behind a rule.
+5. [governance.md](governance.md) when you need the reason behind a rule, and [docs/lawyer-questions.md](docs/lawyer-questions.md) for what is still open.
 
 ## Licence
 
