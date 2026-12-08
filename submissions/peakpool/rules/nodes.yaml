@@ -1,0 +1,47 @@
+# Node register: what each node publishes beyond the starter. SIMULATED.
+# GPUs, speed, models, owner, accepted data classes and tiers, properties and capacity opened (max_external_share)
+# come from the starter's data/network.yaml, unchanged. This file only adds our own flags.
+#   status                 active | paused | offline
+#   security_level         must be in accepted_security_levels to receive guest work
+#   reserve_gpus           the owner's kritiek reserve; lent only for batch, only inside a reserve window
+#   reserve_windows        hours [start, end) on the 24h clock, plus all weekend days if weekends: true
+#   dedicated_slice        a dedicated MIG slice or GPU can be given to guests (needed for vertrouwelijk)
+#   processing_agreements  organisations (roles) this node's owner has a processing agreement with
+#   leased_to              lawyer question 8; stays null unless switches.leased_nodes_allowed is true
+#   keeps_deployer_logs    lawyer question 10; only read if switches.high_risk_log_filter_enabled is true
+#   pauses_this_month      pause statistics, public; the router uses them to break ties
+simulated: true
+
+accepted_security_levels: [bio2]
+
+defaults:
+  status: active
+  security_level: bio2
+  reserve_gpus: 0
+  reserve_windows:
+    hours: [[22, 6]]
+    weekends: true
+  dedicated_slice: false
+  processing_agreements: []
+  leased_to: null
+  keeps_deployer_logs: false
+  pauses_this_month: 0
+
+# Every government node keeps 1 GPU as kritiek reserve (simulated minimum). External sites keep none.
+# ministerie and uitvoering are one legal person but two controllers under the AVG, so they also
+# need a processing agreement between them for vertrouwelijk work.
+nodes:
+  min-rc1:
+    reserve_gpus: 1
+    processing_agreements: [uitvoering, provincie]
+  uvo-rc1:
+    reserve_gpus: 1                     # demo step 7a: its kritiek reserve GPU
+    dedicated_slice: true
+    processing_agreements: [ministerie, provincie]
+  prov-dc1:
+    reserve_gpus: 1
+    processing_agreements: [ministerie, uitvoering]
+  gem-shared:
+    reserve_gpus: 1
+  onderzoek-ai: {}
+  eu-cloud: {}

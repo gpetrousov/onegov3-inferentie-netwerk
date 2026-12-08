@@ -1,0 +1,18 @@
+# Model size classes and the model used for each (governance.md, model per task). SIMULATED.
+# The task -> size class table itself is the starter's `task_models` in data/policy.yaml, read unchanged,
+# so the router's intake step and these rules use one table.
+simulated: true
+
+size_classes:
+  klein:
+    approx_size: "~8B"
+    model: nl-klein-8b
+  middel:
+    approx_size: "~24B"          # our token table basis; the starter's model is called nl-middel-32b
+    model: nl-middel-32b
+  groot:
+    approx_size: "~70B"
+    model: nl-groot-moe
+  embedding:
+    approx_size: embedding
+    model: embed-nl

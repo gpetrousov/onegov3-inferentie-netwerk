@@ -1,0 +1,30 @@
+# When a provider outside government may take work (governance.md, external capacity). SIMULATED.
+# Only tried when no network node is eligible, only for the data classes with external: true in data_classes.yaml,
+# and only under the requester's own procurement contract.
+simulated: true
+
+external_kinds: [onderzoek, commercieel]   # starter site kinds that count as external
+
+# All five conditions must hold. `starter_property` = taken from the site's properties in the starter's data/network.yaml.
+conditions:
+  eu_jurisdiction:        # EU only, no foreign disclosure laws
+    starter_property: eu_jurisdiction
+  zero_data_retention:    # prompts and outputs not stored after the response
+    starter_property: zdr
+  no_training:            # no training on prompts or outputs
+    starter_property: no_training
+  processing_agreement:   # needed only when the data class may contain personal data
+    only_with_personal_data: true
+  bio2_supplier_terms:    # BIO2 supplier terms with audit right and incident reporting
+    {}
+
+# Our own flags per external site (the starter has no field for them).
+providers:
+  onderzoek-ai:
+    processing_agreement: false
+    bio2_supplier_terms: false
+    procurement_contracts: []          # no contract: and it has no zero data retention, so it never gets work
+  eu-cloud:
+    processing_agreement: true         # proposal
+    bio2_supplier_terms: true          # proposal
+    procurement_contracts: [ministerie, uitvoering, provincie, gemeenten]   # proposal: every role has its own contract

@@ -1,0 +1,16 @@
+# Urgency classes and queue order (governance.md, priority). SIMULATED.
+# A queue is ordered by rank (1 first), then by arrival time. Nothing else changes the order:
+# not the settlement track, not the credit balance, not the price.
+# No surcharge or discount per class: every price_multiplier is 1.0 (the starter's 1.5 and 0.6 are not used).
+simulated: true
+
+classes:
+  kritiek:
+    rank: 1
+    price_multiplier: 1.0
+  interactief:
+    rank: 2
+    price_multiplier: 1.0
+  batch:
+    rank: 3
+    price_multiplier: 1.0
