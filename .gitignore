@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
+*.pyc
 
 # Distribution / packaging
 .Python
@@ -46,6 +47,9 @@ htmlcov/
 .ruff_cache/
 
 
+# My changes
+tooling/pyproject.toml
+documentation
 
 
 # Local scratch
