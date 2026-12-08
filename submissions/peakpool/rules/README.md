@@ -7,14 +7,14 @@ Every rule and parameter of PeakPool as config (owner: rules owner). All values 
 | `parameters.yaml` | Every tunable value (ondergrens, plafond, minimum gain, kritiek share, pause thresholds, utilisation norm, log fields and retention) and the lawyer switches, each with the question it belongs to | #17 |
 | `data_classes.yaml` | Where each data class may run: own node, another organisation, external; processing agreement, dedicated slice | #11 |
 | `external_providers.yaml` | The five conditions for an external provider and our flags per external site | #12 |
-| `urgency.yaml` | Urgency ranks for the queue; every price multiplier 1.0 | #13 |
+| `urgency.yaml` | Urgency ranks for the queue; every price multiplier 1.0 (documented, not read) | #13 |
 | `models.yaml` | Model per size class. The task to size table is the starter's `task_models`, read unchanged | #14 |
 | `participants.yaml` | Participants (legal persons), sub-accounts, track per year, tariff inputs | #15 |
 | `nodes.yaml` | Our flags per starter site: status, security level, kritiek reserve, reserve windows, dedicated slice, processing agreements, pause statistics | #16 |
 
 ## How it is read
 
-`peakpool/plugins/rules.py` has `load_rules()`. It reads these files plus the starter's `data/network.yaml` and `data/policy.yaml` (unchanged) and returns one `Rules` object with `Participant` and `Node` objects from `peakpool/contract.py`. It fails loudly: a missing file, key or value, a wrong type, a value out of range or an unknown id raises `RulesError` with the file and key. It also refuses a file that breaks a hard invariant, for example `bijzonder` allowed outside its owner.
+`peakpool/plugins/rules.py` has `load_rules()`. It reads these files plus the starter's `data/network.yaml` and `data/policy.yaml` (unchanged) and returns one `Rules` object with `Participant` and `Node` objects from `peakpool/contract.py`. It reads the files as they are, without checking types or ranges. It does refuse one hard invariant: `bijzonder` allowed outside its owner.
 
 GPUs, models, owner, accepted data classes and tiers, properties and capacity opened come from the starter's `data/network.yaml`, so nothing is copied twice. Opened GPUs = floor(`gpus` × `max_external_share`).
 
@@ -32,4 +32,4 @@ Pure functions in `peakpool/plugins/`, never calling a model, each returning `(o
 | `capacity.py` | `NodeStatus`, `security_check(request, node, rules)`, `check(request, node, rules, status)`, `window_open` |
 | `eligibility.py` | `check(request, node, rules, size_class, status)`: all node checks in the order of `docs/demo-script.md`, first failing reason |
 
-Changes against the plan in the sub-issues: no JSON schemas in `schema/`; validation is in the loader instead, with a test per kind of error. `models.check` and `capacity.check` take one extra argument (size class, node status), because the contract's `Node` has no runtime status.
+Changes against the plan in the sub-issues: no JSON schemas in `schema/` and no validation in the loader. `models.check` and `capacity.check` take one extra argument (size class, node status), because the contract's `Node` has no runtime status.
