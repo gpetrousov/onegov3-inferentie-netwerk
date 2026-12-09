@@ -1,6 +1,6 @@
 """Before and after: a starter scenario with every organisation on its own, then with PeakPool routing.
 
-    uv run python -m peakpool.simulate --scenario piek-uitvoering
+    uv run python -m peakpool.simulate --scenario piek-uitvoering --log peakpool-log.jsonl
 
 The demand comes from the starter (data/demand, data/scenarios.yaml), split into chunks of at most
 300 reference GPU-seconds like the starter's simulator does. Availability overlays are ignored.
@@ -17,6 +17,7 @@ from inferentienet.model import load_world
 from inferentienet.simulate import apply_overlays, make_chunks, scenario_by_id
 
 from peakpool.contract import Request
+from peakpool.log import write_log
 from peakpool.plugins.rules import load_rules
 from peakpool.router.route import move_clock, new_state, route, route_waiting
 
@@ -53,7 +54,13 @@ def simulate(scenario_id: str, federation: bool) -> dict:
             waits[group(job.request)].append(job.started_s - job.request.arrival_s)
     eu_cloud = rules.nodes["eu-cloud"].tariff_eur_per_gpu_hour
     paid = sum(job.run_s / 3600 * eu_cloud for job in state.queues["eu-cloud"].done)
-    return {"waits": waits, "outcomes": outcomes, "paid_eur": paid, "never_ran": len(state.waiting)}
+    return {
+        "waits": waits,
+        "outcomes": outcomes,
+        "paid_eur": paid,
+        "never_ran": len(state.waiting),
+        "log": state.log,
+    }
 
 
 def retry_until(state, rules, federation: bool, to_s: float, step_s: float) -> None:
@@ -75,7 +82,9 @@ def p95(values: list[float]) -> float:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--scenario", default="piek-uitvoering")
-    scenario = parser.parse_args().scenario
+    parser.add_argument("--log", type=Path, help="write the PeakPool run's decision log here (JSON lines)")
+    args = parser.parse_args()
+    scenario = args.scenario
 
     before, after = simulate(scenario, False), simulate(scenario, True)
     print(f"Scenario {scenario}: waits for a GPU in minutes, home only -> PeakPool (simulated)\n")
@@ -98,6 +107,10 @@ def main() -> None:
             end="",
         )
         print(f" {o['wait']} wait; EUR {result['paid_eur']:.2f} paid to eu-cloud")
+
+    if args.log:
+        write_log(after["log"], args.log, load_rules())
+        print(f"\nWrote {len(after['log'])} log lines to {args.log}")
 
 
 if __name__ == "__main__":

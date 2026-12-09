@@ -46,7 +46,7 @@ log:
   retention: until_year_end_reconciliation_approved
   fields: [simulated, request_id, ts, requesting_org, participant, executing_node, executing_participant,
            data_class, urgency, task_type, size_class, model, model_reason, decision, routing_reason,
-           rejected_nodes, tokens_in, tokens_out, executed_share, credits]
+           rejected_nodes, tokens_in, tokens_out, executed_share, credits, energy_kwh]
 
 # Lawyer switches. Each one has the default we build now and what changes if the lawyers say no.
 # Question numbers refer to governance.md, section Questions for the lawyers.

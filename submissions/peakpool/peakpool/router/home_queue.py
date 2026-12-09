@@ -7,7 +7,7 @@ the only node state the router keeps; route() turns it into a NodeStatus for the
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from peakpool.contract import Node, Request
+from peakpool.contract import Decision, Node, Request
 from peakpool.plugins import urgency
 from peakpool.plugins.capacity import NodeStatus
 from peakpool.plugins.rules import Rules
@@ -19,6 +19,10 @@ class Job:
     run_s: float  # seconds on one GPU of this node
     remaining_s: float = 0.0
     started_s: float | None = None
+    # For the log line, written when the job is done: the final decision and the model choice.
+    decision: Decision | None = None
+    size_class: str = ""
+    model_reason: str = ""
 
 
 @dataclass
