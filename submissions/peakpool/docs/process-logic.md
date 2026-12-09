@@ -32,7 +32,7 @@ The 5 data conditions for an external provider: EU only and no foreign disclosur
 3. **Own capacity first.** If there is room at home, run at home.
 4. **Kritiek check.** Kritiek stays at home and waits there. It may leave only if the requester has no model of the needed class (missing-model exception) or the network is in emergency mode. The missing-model exception applies only to participants with their own nodes. A participant without nodes (start mode, for example a municipality without GPUs) keeps its kritiek work outside the network.
 5. **Eligible network nodes.** A node is eligible only if it fits the data class, has the required security level, has the model, has capacity opened to the network and, for a lent reserve, an open reserve window. Bijzonder never passes this filter. A request with a high-risk label (AI Act) goes only to nodes that keep the logs the deployer needs (described, not built).
-6. **Choice of node.** Earliest expected completion. Move only if the gain is above the minimum gain (2 s interactief, 10 min batch). Pause statistics break ties. Price is not a criterion. A money-track requester may set a maximum price as a filter. Batch is routed by time, not by cost.
+6. **Choice of node.** Earliest expected completion. Move only if the gain is above the minimum gain (2 s interactief, 10 min batch, 0 s kritiek under the missing-model exception). Pause statistics break ties. Price is not a criterion. A money-track requester may set a maximum price as a filter. Batch is routed by time, not by cost.
 7. **Slot confirmation.** Claim a published slot at the receiving node before sending. The node accepts only within its opened capacity and reserve windows (admission control). Described, not built in the prototype.
 8. **No room in the network.** Use an external provider only for openbaar or intern data, under the requester's own procurement contract, with all 5 data conditions. Otherwise wait in the home queue. A request is never dropped.
 
@@ -141,7 +141,7 @@ All values are proposals to test and live in configuration, not in code.
 | Kritiek quota per participant | not set yet | Network council |
 | Pause move-offer threshold | 30 minutes | Council sets, two operators approve a change |
 | Pause review threshold | 5 pauses per month | Council sets, two operators approve a change |
-| Minimum gain | 2 s interactief, 10 min batch | Operations team, two operators from different organisations |
+| Minimum gain | 2 s interactief, 10 min batch, 0 s kritiek | Operations team, two operators from different organisations |
 | Utilisation norm in tariff | 60% | Network council |
 | Token table change limit | ±20% per quarter | Network council, written procedure |
 | Node deviation review | 30% from network rate | Network council |

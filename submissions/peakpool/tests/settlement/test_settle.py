@@ -5,8 +5,9 @@ import json
 
 import pytest
 
+from peakpool.log import read_log
 from peakpool.settlement.money import print_statement
-from peakpool.settlement.settle import read_log, settle
+from peakpool.settlement.settle import settle
 
 from .conftest import CORE, OPTIONAL, TARIFFS
 
@@ -59,3 +60,12 @@ def test_paused_request_pays_only_the_executed_share(rules):
     paid_half = settle(half, rules, TARIFFS).balances["provincie"]
     assert paid_full != 0
     assert paid_half == pytest.approx(paid_full / 2)
+
+
+def test_turnover_counts_hours_given_and_received_in_credits_and_money(rules):
+    result = settle(CORE + OPTIONAL, rules, TARIFFS)
+    g1 = result.money_lines[0].credits  # gemeenten -> provincie, paid in money
+    assert result.turnover["gemeenten"] == pytest.approx(g1)
+    assert result.turnover["provincie"] == pytest.approx(
+        result.statement["provincie"]["given_hours"] + result.statement["provincie"]["received_hours"]
+    )

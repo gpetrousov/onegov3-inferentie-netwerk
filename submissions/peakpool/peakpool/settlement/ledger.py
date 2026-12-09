@@ -2,6 +2,9 @@
 
 Executor +credits, requester -credits, so the balances always sum to 0. The ondergrens is
 share_of_capacity_opened x the capacity a participant opened to the network in a quarter.
+
+TODO(review #61): governance.md recalculates the ondergrens every quarter; the prototype computes it once,
+when the Ledger is made, because the simulation covers one day and opened capacity is fixed in the data.
 """
 
 from inferentienet.model import World, load_world
@@ -15,9 +18,9 @@ class Ledger:
         world = world or load_world()
         self.balances = {pid: 0.0 for pid in rules.participants}
         share = rules.params["ondergrens"]["share_of_capacity_opened"]
-        self.limits = limits or {
-            pid: share * opened_hours_per_quarter(pid, rules, world) for pid in rules.participants
-        }
+        if limits is None:
+            limits = {pid: share * opened_hours_per_quarter(pid, rules, world) for pid in rules.participants}
+        self.limits = limits
 
     def can_debit(self, participant: str, credits: float) -> bool:
         """True if the participant stays at or above its ondergrens after paying these credits."""
