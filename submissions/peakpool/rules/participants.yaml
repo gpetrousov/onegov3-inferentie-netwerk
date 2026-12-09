@@ -4,6 +4,9 @@
 # track: credit or money, chosen per year. A participant without own nodes (start mode) may only use money.
 #        The tracks below are simulated proposals for the demo, not in governance.md.
 # tariff_inputs: yearly cost inputs for the shared cost formula, in EUR (fictief). null = not entered yet.
+# The values are SIMULATED and not in governance.md (it gives only the formula and its components). They are
+# built from public prices for the fictitious sites; sources, own assumptions and arithmetic in rules/tariff_inputs.md.
+# Each real participant would enter its own figures here once a year.
 simulated: true
 year: 2026
 
@@ -13,34 +16,34 @@ participants:
     sub_accounts: [ministerie, uitvoering]
     track: {2026: credit}
     tariff_inputs:
-      depreciation: null
-      electricity_and_cooling: null
-      datacenter_space: null
-      staff: null
-      licences: null
-      overhead: null
-      financing: null
+      depreciation: 112668
+      electricity_and_cooling: 24073
+      datacenter_space: 39933
+      staff: 113625
+      licences: 71159
+      overhead: 31500
+      financing: 7115
   provincie:
     name: Provincie (fictief)
     sub_accounts: [provincie]
     track: {2026: credit}
     tariff_inputs:
-      depreciation: null
-      electricity_and_cooling: null
-      datacenter_space: null
-      staff: null
-      licences: null
-      overhead: null
-      financing: null
+      depreciation: 25037
+      electricity_and_cooling: 4981
+      datacenter_space: 8874
+      staff: 25250
+      licences: 15813
+      overhead: 7000
+      financing: 1581
   gemeenten:
     name: Gemeentelijke samenwerking (fictief)
     sub_accounts: [gemeenten]
     track: {2026: money}
     tariff_inputs:
-      depreciation: null
-      electricity_and_cooling: null
-      datacenter_space: null
-      staff: null
-      licences: null
-      overhead: null
-      financing: null
+      depreciation: 12519
+      electricity_and_cooling: 2490
+      datacenter_space: 4437
+      staff: 25250
+      licences: 7907
+      overhead: 7000
+      financing: 791
