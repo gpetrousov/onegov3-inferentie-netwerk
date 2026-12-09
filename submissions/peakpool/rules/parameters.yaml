@@ -13,6 +13,8 @@ plafond:                           # year-end debt cap. Set by: network council
 min_gain_s:                        # a request moves only if it finishes at least this much earlier. Set by: operations team
   interactief: 2                   # seconds
   batch: 600                       # seconds (10 minutes)
+  kritiek: 0                       # proposal: kritiek reaches the node choice only under the missing-model exception;
+                                   # home has no model of the needed class, so any eligible node is a gain
 
 kritiek:
   missing_model_max_host_share: 0.10   # missing-model exception: at most this share of the host's GPUs. Set by: network council
@@ -44,7 +46,7 @@ log:
   retention: until_year_end_reconciliation_approved
   fields: [simulated, request_id, ts, requesting_org, participant, executing_node, executing_participant,
            data_class, urgency, task_type, size_class, model, model_reason, decision, routing_reason,
-           rejected_nodes, tokens_in, tokens_out, executed_share, credits]
+           rejected_nodes, tokens_in, tokens_out, executed_share, credits, energy_kwh]
 
 # Lawyer switches. Each one has the default we build now and what changes if the lawyers say no.
 # Question numbers refer to governance.md, section Questions for the lawyers.

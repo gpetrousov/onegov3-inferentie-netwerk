@@ -33,7 +33,7 @@ def test_step_7b_rejected_nodes(rules):
 
 def test_step_8_rejected_nodes(rules):
     r = req(org="provincie", data_class="vertrouwelijk", urgency="interactief")
-    assert first_reason(rules, r, "uvo-rc1", "middel", 1)[0] == "allow"
+    assert first_reason(rules, r, "uvo-rc1", "middel", 2)[0] == "allow"
     outcome, reason = first_reason(rules, r, "min-rc1", "middel", 1)
     assert outcome == "deny" and "vertrouwelijk needs a dedicated MIG slice or GPU" in reason
     assert first_reason(rules, r, "gem-shared", "middel", 2) == (
@@ -45,7 +45,7 @@ def test_step_8_rejected_nodes(rules):
 def test_step_11_rejected_nodes(rules):
     r = req(org="gemeenten", data_class="openbaar", urgency="batch", task="classificeren")
     at = datetime(2026, 12, 9, 16, 30)
-    assert eligibility.check(r, rules.nodes["prov-dc1"], rules, "klein", NodeStatus(at, 1))[0] == "allow"
+    assert eligibility.check(r, rules.nodes["prov-dc1"], rules, "klein", NodeStatus(at, 2))[0] == "allow"
     for site in ("min-rc1", "uvo-rc1"):
         assert eligibility.check(r, rules.nodes[site], rules, "klein", NodeStatus(at, 0)) == (
             "deny",
