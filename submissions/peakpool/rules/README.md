@@ -11,6 +11,7 @@ Every rule and parameter of PeakPool as config (owner: rules owner). All values 
 | `models.yaml` | Model per size class. The task to size table is the starter's `task_models`, read unchanged | #14 |
 | `participants.yaml` | Participants (legal persons), sub-accounts, track per year, tariff inputs | #15 |
 | `nodes.yaml` | Our flags per starter site: status, security level, kritiek reserve, reserve windows, dedicated slice, processing agreements, pause statistics | #16 |
+| `token_table.yaml` | Credits per 1M input and output tokens per size class (simulated, H100 as reference card) | #28 |
 
 ## How it is read
 

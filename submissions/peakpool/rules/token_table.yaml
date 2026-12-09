@@ -1,0 +1,19 @@
+# Token-to-credit table (governance.md, Settlement; method in docs/token-table-method.md). SIMULATED.
+# Credits per 1M tokens; 1 credit = 1 normalised GPU-hour on the reference card (H100, speed_factor 1.0).
+# Values = published H100 benchmark x 3 (own estimate for real node operation). Same rate on every node.
+# output: null = the model has no output tokens (embedding).
+simulated: true
+
+rates:
+  klein:                # ~8B
+    input: 0.012
+    output: 0.04
+  middel:               # ~24B, interpolated between 8B and 70B
+    input: 0.04
+    output: 0.10
+  groot:                # ~70B
+    input: 0.12
+    output: 0.26
+  embedding:
+    input: 0.001
+    output: null
