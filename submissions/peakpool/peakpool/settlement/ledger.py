@@ -2,6 +2,9 @@
 
 Executor +credits, requester -credits, so the balances always sum to 0. The ondergrens is
 share_of_capacity_opened x the capacity a participant opened to the network in a quarter.
+
+TODO(review #61): governance.md recalculates the ondergrens every quarter; the prototype computes it once,
+when the Ledger is made, because the simulation covers one day and opened capacity is fixed in the data.
 """
 
 from inferentienet.model import World, load_world
