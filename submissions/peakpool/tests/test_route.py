@@ -1,3 +1,4 @@
+import copy
 from datetime import datetime
 
 from peakpool.contract import Request
@@ -108,3 +109,45 @@ def test_never_dropped_waits_at_the_gateway_until_room(rules):
     assert decision.outcome == "wait" and [r.id for r, _ in state.waiting] == ["g1"]
     route(make_request("later", arrival=3601), "uitvoering", rules, state)  # an hour later: room again
     assert state.waiting == []
+
+
+def kritiek_analysis(rid="k1", data_class="vertrouwelijk"):
+    """provincie's kritiek analysis on a groot model, which prov-dc1 does not host (demo step 7b)."""
+    return Request(rid, "provincie", data_class, "kritiek", "analyse", 8_000, 1_500)
+
+
+def test_kritiek_with_a_missing_model_goes_to_uvo_rc1(rules):
+    decision = route(kritiek_analysis(), "provincie", rules, new_state(rules, DAY))
+    assert decision.outcome == "federated" and decision.node == "uvo-rc1"
+    assert decision.reason.startswith("kritiek missing-model exception")
+
+
+def test_kritiek_guests_stay_within_ten_percent_of_the_host(rules):
+    state = new_state(rules, DAY)
+    route(kritiek_analysis("k1"), "provincie", rules, state)
+    decision = route(kritiek_analysis("k2"), "provincie", rules, state)  # uvo-rc1: 10% of 12 GPUs = 1
+    assert decision.outcome == "wait"
+    assert ("uvo-rc1", "missing-model kritiek cap reached (1 of 1 GPU)") in decision.rejected
+
+
+def test_the_hosts_own_kritiek_goes_first(rules):
+    state = new_state(rules, DAY)
+    state.queues["uvo-rc1"].queued.append(Job(make_request("own", "kritiek"), 60))
+    decision = route(kritiek_analysis(), "provincie", rules, state)
+    assert decision.outcome == "wait" and ("uvo-rc1", "host's own kritiek first") in decision.rejected
+
+
+def test_kritiek_with_a_missing_model_may_go_outside(rules):
+    state = new_state(rules, DAY)
+    fill(state.queues["uvo-rc1"], "uitvoering", 12, 3600)  # the only government node with a groot model
+    decision = route(kritiek_analysis(data_class="openbaar"), "provincie", rules, state)
+    assert decision.outcome == "external" and decision.node == "eu-cloud"
+
+
+def test_start_mode_kritiek_is_refused_with_the_reason(rules):
+    no_nodes = copy.deepcopy(rules)
+    no_nodes.nodes = {k: n for k, n in no_nodes.nodes.items() if n.owner != "gemeenten"}
+    decision = route(
+        make_request(urgency="kritiek", org="gemeenten"), "gemeenten", no_nodes, new_state(no_nodes, DAY)
+    )
+    assert decision.outcome == "refused" and "start mode" in decision.reason

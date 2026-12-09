@@ -13,6 +13,8 @@ plafond:                           # year-end debt cap. Set by: network council
 min_gain_s:                        # a request moves only if it finishes at least this much earlier. Set by: operations team
   interactief: 2                   # seconds
   batch: 600                       # seconds (10 minutes)
+  kritiek: 0                       # proposal: kritiek reaches the node choice only under the missing-model exception;
+                                   # home has no model of the needed class, so any eligible node is a gain
 
 kritiek:
   missing_model_max_host_share: 0.10   # missing-model exception: at most this share of the host's GPUs. Set by: network council
