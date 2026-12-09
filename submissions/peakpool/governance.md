@@ -179,6 +179,25 @@ The digital omnibus [entered into force on 27 July 2026](https://www.lewissilkin
 > [!IMPORTANT]
 > **Our position.** Every node in the network meets BIO2, and participants accept each other’s BIO2 statements instead of auditing each other separately. Shared, multi-tenant nodes add four rules: tenants are isolated from each other as their data class requires, cache and GPU memory are never shared for vertrouwelijk data (bijzonder data does not reach shared nodes at all), while openbaar and intern requests of several organisations may share one batch on one model (see the data class table), each organisation’s data is encrypted with its own keys in transit and at rest, and the router checks a node’s security level before it sends a request there.
 
+#### Security measures between organisations
+
+The network assumes zero trust between organisations: no gateway trusts another one because it sits inside government. The measures below follow from BIO2 and from the rules above.
+
+| Measure | Status in the prototype |
+| --- | --- |
+| A request without a valid data class is refused (fail closed) | Built |
+| Bijzonder data never leaves its owner | Built |
+| Vertrouwelijk work goes only to a node with a dedicated GPU and a processing agreement | Built as a routing check. The MIG slice itself is described, not built |
+| A node admits guest work only within the capacity it opened to the network | Built |
+| The log line holds metadata only: organisations, node ids, data class, model, token counts and credits. It never holds the prompt, the output or a server address | Built |
+| Gateways authenticate each other with mutual TLS, sign every request and accept only participants on the allow-list from the participant register | Described, not built |
+| Each log entry is encrypted for the two parties to the request, signed by both and chained by hash | Described, not built |
+| Guest work runs isolated from the host’s own work, on a dedicated slice or in its own container | Described, not built |
+| Keys are kept in an HSM (hardware security module), with rotation and revocation | Described, not built |
+| Access to the log is role-based, so each person sees only what their role needs | Described, not built |
+| BIO2 audit and incident reporting, as in the external data conditions above | Described, not built |
+| In emergency mode the operations team can disconnect a breached node from the network | Described, not built |
+
 ---
 
 ## Working choice and positions
