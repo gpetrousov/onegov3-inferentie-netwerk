@@ -12,6 +12,7 @@ Start here if you review the PeakPool submission. All figures are simulated, and
 | 4 | [demo-script.md](demo-script.md) | The demo steps with their expected results; the tests are written against them |
 | 5 | [lawyer-questions.md](lawyer-questions.md) | What is not decided yet, and which configuration switch changes if a lawyer says no |
 | 6 | [token-table-method.md](token-table-method.md) | Where the credits per 1M tokens come from |
+| 7 | [impact.md](impact.md) | The measured effect in the starter simulator (simulated) and the command that reproduces it |
 
 The rules themselves are configuration in [../rules/](../rules/): change a value there and an outcome changes. Legal and policy sources with their check status are in governance.md (sections Citation check and Sources).
 
