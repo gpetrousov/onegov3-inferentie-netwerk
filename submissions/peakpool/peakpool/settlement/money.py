@@ -1,0 +1,54 @@
+"""Money lines and the monthly euro statement. Simulated data only, no money moves."""
+
+from dataclasses import dataclass
+
+
+@dataclass
+class MoneyLine:
+    request_id: str
+    payer: str
+    payee: str
+    credits: float
+    tariff_eur: float
+    eur: float
+
+
+def money_line(request_id: str, payer: str, payee: str, credits: float, tariffs: dict) -> MoneyLine:
+    """credits x the executor's cost tariff in EUR per normalised GPU-hour."""
+    tariff = tariffs.get(payee)
+    if tariff is None:
+        raise ValueError(f"no cost tariff for {payee}: enter its tariff_inputs in rules/participants.yaml")
+    return MoneyLine(request_id, payer, payee, credits, tariff, credits * tariff)
+
+
+def monthly_statement(deals: list[tuple[str, str, float]], tariffs: dict) -> dict[str, dict[str, float]]:
+    """Per participant, from every deal between separate legal persons (credits and money alike):
+    hours received = cost, hours given = income, both valued at the executor's tariff.
+    deals: (requester, executor, credits)."""
+    out: dict[str, dict[str, float]] = {}
+    for requester, executor, credits in deals:
+        eur = credits * (tariffs.get(executor) or 0.0)
+        r = out.setdefault(
+            requester, {"received_hours": 0.0, "cost_eur": 0.0, "given_hours": 0.0, "income_eur": 0.0}
+        )
+        e = out.setdefault(
+            executor, {"received_hours": 0.0, "cost_eur": 0.0, "given_hours": 0.0, "income_eur": 0.0}
+        )
+        r["received_hours"] += credits
+        r["cost_eur"] += eur
+        e["given_hours"] += credits
+        e["income_eur"] += eur
+    return out
+
+
+def print_statement(statement: dict[str, dict[str, float]], month: str) -> str:
+    lines = [
+        f"SIMULATED: monthly euro statement {month} (no money moves for credit deals)",
+        f"{'participant':12} {'received h':>11} {'cost EUR':>10} {'given h':>9} {'income EUR':>11}",
+    ]
+    for pid, s in sorted(statement.items()):
+        lines.append(
+            f"{pid:12} {s['received_hours']:11.3f} {s['cost_eur']:10.2f} "
+            f"{s['given_hours']:9.3f} {s['income_eur']:11.2f}"
+        )
+    return "\n".join(lines)
