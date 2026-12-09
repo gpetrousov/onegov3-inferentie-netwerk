@@ -34,8 +34,8 @@ def tariff_from_inputs(inputs: dict, available_hours: float, rules: Rules) -> fl
 def compute_tariffs(rules: Rules | None = None, inputs: dict | None = None, world: World | None = None):
     """{participant: EUR per normalised GPU-hour, or None if not entered yet or without own nodes}.
 
-    Incomplete inputs raise ValueError instead of a silent None.
-    TODO(review #60, #63): money lines must refuse a participant without a tariff, never price it at 0.
+    Incomplete inputs raise ValueError instead of a silent None. Money lines and the monthly statement
+    refuse a participant without a tariff (settlement/money.py), so None is never priced at 0.
     """
     rules = rules or load_rules()
     world = world or load_world()

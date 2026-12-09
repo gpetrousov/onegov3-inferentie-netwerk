@@ -17,6 +17,8 @@ def test_money_line_uses_the_executors_tariff():
 def test_missing_tariff_fails_loudly():
     with pytest.raises(ValueError, match="no cost tariff"):
         money_line("X", "gemeenten", "provincie", 1.0, {"provincie": None})
+    with pytest.raises(ValueError, match="no cost tariff"):
+        monthly_statement([("gemeenten", "provincie", 1.0)], {"provincie": None})
 
 
 def test_statement_values_every_deal_at_the_executors_tariff():
