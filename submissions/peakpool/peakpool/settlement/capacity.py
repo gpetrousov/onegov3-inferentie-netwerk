@@ -2,9 +2,10 @@
 
 from inferentienet.model import World, load_world
 
-from peakpool.plugins.rules import Rules
+from peakpool.plugins.rules import Rules, opened_gpus
 
 HOURS_PER_YEAR = 8760
+HOURS_PER_QUARTER = HOURS_PER_YEAR / 4
 
 
 def _sites(participant: str, rules: Rules, world: World):
@@ -16,3 +17,12 @@ def available_hours_per_year(participant: str, rules: Rules, world: World | None
     """All GPUs of the participant's nodes, in normalised (reference) GPU-hours per year."""
     world = world or load_world()
     return sum(site.gpus * site.speed_factor * HOURS_PER_YEAR for site in _sites(participant, rules, world))
+
+
+def opened_hours_per_quarter(participant: str, rules: Rules, world: World | None = None) -> float:
+    """Capacity opened to the network: floor(gpus x max_external_share) x speed_factor x quarter hours."""
+    world = world or load_world()
+    return sum(
+        opened_gpus(rules.nodes[site.id]) * site.speed_factor * HOURS_PER_QUARTER
+        for site in _sites(participant, rules, world)
+    )
