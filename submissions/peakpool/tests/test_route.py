@@ -106,7 +106,7 @@ def test_never_dropped_waits_at_the_gateway_until_room(rules):
     full_network(state)
     fill(state.queues["eu-cloud"], None, 32, 3600)
     decision = route(make_request("g1", org="gemeenten"), "gemeenten", rules, state)
-    assert decision.outcome == "wait" and [r.id for r, _ in state.waiting] == ["g1"]
+    assert decision.outcome == "wait" and [r.id for r, *_ in state.waiting] == ["g1"]
     route(make_request("later", arrival=3601), "uitvoering", rules, state)  # an hour later: room again
     assert state.waiting == []
 
