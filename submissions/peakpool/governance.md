@@ -37,7 +37,7 @@ Organisations in examples, configuration and the simulation are fictitious roles
 7. **Cost tariff.** Every payment in money between participants is at cost price: the executor’s tariff, or for year-end debt the tariff of each creditor that receives it.
 8. **Limits.** Debt above the plafond, 5% of annual turnover, is paid in money at year end. At the ondergrens, 10% of the capacity opened, further work is paid in money.
 9. **Governance.** A network council with one seat per organisation sets the rules, and an operations team handles daily peaks and emergency mode.
-10. **Data protection.** Bijzonder data never leaves its owner, and vertrouwelijk data only runs on a dedicated MIG slice or GPU. The owner’s non-fiscal work moves out to the network first, which frees its own GPUs for bijzonder work.
+10. **Data protection.** Bijzonder data never leaves its owner, and vertrouwelijk data only runs on a dedicated MIG slice or GPU. The owner’s intern and openbaar work moves out to the network first, which frees its own GPUs for bijzonder work.
 
 ---
 
@@ -133,7 +133,7 @@ Art. 67 AWR forbids disclosing fiscal data, with a closed list of exceptions in 
 4. Data is encrypted in transit and at rest, and the node is wiped in a verifiable way when the lease ends.
 5. Every access is logged in a log the Belastingdienst controls.
 
-Until the lawyers confirm this, the prototype runs fiscal work only on the Belastingdienst’s own sites. The main relief for the Belastingdienst comes from a step that needs no exception: it moves its own non-fiscal work to other participants, which frees its own GPUs for fiscal work.
+Until the lawyers confirm this, the prototype runs fiscal work only on the Belastingdienst’s own sites. The main relief for the Belastingdienst comes from a step that needs no exception: it moves its own intern and openbaar work to other participants, which frees its own GPUs for fiscal work.
 
 ### Procurement, art. 2.24c Aanbestedingswet
 
@@ -239,7 +239,7 @@ Each request goes through the same seven steps. The router at the requesting org
 3. **Own capacity first.** The internal gateway tries the organisation’s own capacity first.
 4. **Eligible network nodes.** Only if there is no room at home, or the expected wait is too long, the external gateway looks at other participants. A node is eligible only if it fits the data class: bijzonder stays at home, except on a leased node under the owner’s control if the lawyers confirm it, and vertrouwelijk only runs on a dedicated MIG slice or GPU. The node must also have the required security level, an open reserve window if the capacity is a lent reserve, and the requested model. Kritiek work stays at home, except when the requester has no model of the needed class, or in emergency mode.
 5. **Choice of node.** Among eligible nodes the router picks the earliest expected completion. A request only moves if the gain is above a minimum per task class. We propose 2 seconds for interactief and 10 minutes for batch work, and both values are proposals to test. Kritiek work only reaches this step under the exception for a missing model, so its minimum gain is 0 seconds. This minimum gain plays the role of the toll on switching that the brief cites from FAIR-Compute. Pause statistics only break ties. Price is not a selection criterion, because the requester pays one network rate in credits wherever the work runs. A participant that pays in money can set a maximum price as a filter. The starter routes batch work to the cheapest site, so in our configuration the batch tier uses the objective time instead of cost. The minimum gain is not our main protection against overload. Admission control at the receiving node is: a node takes work only within the capacity it opened to the network. The minimum gain only has to stop needless moves, so it can stay small.
-6. **Slot confirmation.** The gateway confirms a slot with the receiving node before it sends the request. The node accepts work only within the capacity it opened to the network and within its reserve windows (admission control). So that this adds no delay to interactief work, nodes publish capacity slots in advance and gateways claim them.
+6. **Slot confirmation.** The gateway confirms a slot with the receiving node before it sends the request. The node accepts work only within the capacity it opened to the network and within its reserve windows (admission control). So that this adds no delay to interactief work, nodes publish capacity slots in advance and gateways claim them. The prototype builds the claim as a simple yes or no from the receiving node; a no sends the request to the next eligible node. External providers are not claimed, and we assume they always have capacity.
 7. **No room in the network.** An external commercial provider is used only under the requesting organisation’s own procurement contract and decision, only for openbaar and intern data, and only with the five data conditions. Otherwise the request waits in the home queue. It is never dropped.
 
 At the receiving node, the queue follows the allocation rule: urgency class first, and arrival order within a class. Every routing decision goes into the signed log with its reason: the destination, why it was chosen and which nodes were rejected.

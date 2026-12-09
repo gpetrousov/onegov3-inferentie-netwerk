@@ -49,7 +49,7 @@ flowchart TD
     N --> F{"Any eligible<br/>node?"}
     F -- "yes" --> G["Pick the earliest expected completion<br/>tie: fewest pauses this month<br/>price only filters: money track max price"]
     G --> GA{"Gain over waiting at home<br/>at least 2 s interactief,<br/>10 min batch, 0 kritiek?"}
-    GA -- "yes" --> S["Runs at the receiving node<br/>slot booking: described, not built"]
+    GA -- "yes" --> S["Claims a slot, the node says yes<br/>runs at the receiving node<br/>a no tries the next eligible node"]
     GA -- "no" --> Q
     F -- "no" --> X{"openbaar or intern,<br/>5 data conditions met,<br/>requester's own contract?"}
     X -- "yes" --> E["Runs at an external provider"]
@@ -110,7 +110,7 @@ flowchart TD
 
 What the receiving node does with a guest request.
 
-1. **Admission.** Guest work is admitted only on a free GPU inside the capacity the host opened to the network. Batch work may also use the host's lent kritiek reserve, but only inside a reserve window the host declared in advance, for example 22:00 to 06:00 and weekends. Otherwise the work is not admitted, and the router does not pick this node. There is no fee for keeping the reserve available, because it exists for the host's own kritiek work.
+1. **Admission.** Guest work is admitted only on a free GPU inside the capacity the host opened to the network. Batch work may also use the host's lent kritiek reserve, but only inside a reserve window the host declared in advance, for example 22:00 to 06:00 and weekends. Otherwise the work is not admitted, and the router does not pick this node. Before sending, the router claims a slot, and the node answers yes or no against its own current state. A no puts the node on the rejected list, and the router tries the next eligible node, then the external provider, then the home queue. External providers are not claimed, and we assume they always have capacity. Publishing slots in advance is described, not built. There is no fee for keeping the reserve available, because it exists for the host's own kritiek work.
 2. **Queue.** The same order as everywhere (rule 4). The host's own kritiek always goes first. A guest's kritiek comes after it, and only under the missing-model exception or in emergency mode.
 3. **Run.** Both gateways count the tokens and write the log line. The guest pays only for executed work.
 4. **Pause rule** (described, not built). When the host's own kritiek arrives on a lent reserve, the node takes no new guest requests and lets the running ones finish, so no work is lost. The guest is told at once what is done, what remains and an estimated resume time, which is never a promise. If the pause lasts longer than 30 minutes, the router offers to move the rest to another free node.
@@ -124,7 +124,9 @@ Kritiek labels fall under a quota per participant and are audited by the interna
 
 ## 3. Displacement and its limit
 
-When the owner's site is full, its shareable work leaves first, and the freed own GPU runs the waiting `bijzonder` work. Measured in the starter's simulator, the share of own users of the peaking organisation served within the norm:
+When the owner's site is full, its `intern` and `openbaar` work leaves first, and the freed own GPU runs the waiting `bijzonder` work. `vertrouwelijk` work is not displaced. Each time the clock moves, the requesting gateway routes the owner's queued `intern` and `openbaar` work again through section 1, so it moves out once the network or the owner's external provider has room. Otherwise it keeps its place in the home queue. Running work never moves. The log line of moved work says "moved out of the home queue (displacement)".
+
+Measured in the starter's simulator, the share of own users of the peaking organisation served within the norm:
 
 | Routing | Within norm |
 | --- | --- |
