@@ -31,6 +31,21 @@ cd submissions/peakpool && pytest
 
 Or with uv, from `submissions/peakpool/`: `uv run --extra dev pytest`.
 
+## Run the gateways (simulated)
+
+One gateway per organisation over HTTP, all four in one process, on ports 8301 to 8304 (gemeenten, ministerie, provincie, uitvoering). The simulated clock runs 60 times faster than real time (`--speed`).
+
+```bash
+python -m peakpool.gateway --all
+# make the Uitvoeringsorganisatie (fictief) and the Ministerie (fictief) busy, then send an intern batch request
+curl -s localhost:8304/v1/simulate/busy -d '{"gpus": 12, "seconds": 3600}'
+curl -s localhost:8302/v1/simulate/busy -d '{"gpus": 6, "seconds": 3600}'
+curl -s localhost:8304/v1/chat/completions -H 'X-Data-Class: intern' -H 'X-Urgency: batch' \
+  -H 'X-Task: samenvatten' -d '{"messages": [{"role": "user", "content": "..."}]}'
+curl -s localhost:8303/federation/v1/status   # provincie's node now runs the guest work
+curl -s localhost:8304/v1/log                 # the log line, once provincie reports the work done
+```
+
 ## Licence
 
 Code: Apache-2.0. Rules, data and documentation: CC BY 4.0. Built on the [OneGov #3 starter repository](https://github.com/govtechnl/onegov3-inferentie-netwerk) by GovTechNL.

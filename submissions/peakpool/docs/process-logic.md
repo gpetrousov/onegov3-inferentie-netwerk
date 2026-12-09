@@ -38,6 +38,8 @@ The 5 data conditions for an external provider: EU only and no foreign disclosur
 
 Every decision goes into the log with destination, reason and rejected nodes.
 
+**Over HTTP** (`peakpool/gateway`, built, simulated). Each organisation runs one gateway. The requesting gateway answers its client at once with the routing decision (asynchronous: `202`, or `400` when refused). It claims a slot at another organisation's node through that node's gateway, which re-checks its own rules and answers yes or no. When the work is done, the receiving gateway reports it back, and the requesting gateway then writes the log line. Work that runs at home is logged when it is done, the same as in the simulation. The external providers are simulated inside every gateway. <!-- TODO(review #40): the client gets the routing decision, not an OpenAI chat completion; tokens are estimated from the text length (about 4 characters per token) by both gateways. -->
+
 ```mermaid
 flowchart TD
     A[Request at own gateway] --> B{Data class label?}
