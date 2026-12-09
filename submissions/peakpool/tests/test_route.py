@@ -55,3 +55,56 @@ def test_only_kritiek_takes_the_reserve_gpu(rules):
     queue.queued = [Job(make_request("b1"), 60), Job(make_request("k1", "kritiek"), 60)]
     advance(queue, rules.nodes["uvo-rc1"], rules, 0, 10)
     assert [job.request.id for job in queue.queued] == ["b1"]
+
+
+def full_network(state):
+    """Every middel-capable government node busy for an hour."""
+    for node_id, owner, gpus in [
+        ("uvo-rc1", "uitvoering", 12),
+        ("min-rc1", "ministerie", 6),
+        ("prov-dc1", "provincie", 4),
+    ]:
+        fill(state.queues[node_id], owner, gpus, 3600)
+
+
+def test_no_room_in_the_network_goes_to_eu_cloud(rules):
+    state = new_state(rules, DAY)
+    full_network(state)
+    decision = route(make_request(), "uitvoering", rules, state)
+    assert decision.outcome == "external" and decision.node == "eu-cloud"
+    assert "own contract of uitvoering" in decision.reason
+
+
+def test_full_eu_cloud_means_waiting_in_the_home_queue(rules):
+    state = new_state(rules, DAY)
+    full_network(state)
+    fill(state.queues["eu-cloud"], None, 32, 3600)
+    decision = route(make_request(), "uitvoering", rules, state)
+    assert decision.outcome == "wait" and ("eu-cloud", "no free GPU") in decision.rejected
+    assert len(state.queues["uvo-rc1"].queued) == 1
+
+
+def test_vertrouwelijk_never_goes_external(rules):
+    state = new_state(rules, DAY)
+    full_network(state)
+    decision = route(make_request(data_class="vertrouwelijk"), "uitvoering", rules, state)
+    assert decision.outcome == "wait"
+    assert ("eu-cloud", "vertrouwelijk never goes to an external provider") in decision.rejected
+
+
+def test_kritiek_without_room_waits_at_home(rules):
+    state = new_state(rules, DAY)
+    fill(state.queues["uvo-rc1"], "uitvoering", 12, 3600)
+    decision = route(make_request(urgency="kritiek"), "uitvoering", rules, state)
+    assert decision.outcome == "wait" and len(state.queues["uvo-rc1"].queued) == 1
+
+
+def test_never_dropped_waits_at_the_gateway_until_room(rules):
+    # gemeenten have no middel model at home: the request waits on the gateway's waiting list.
+    state = new_state(rules, DAY)
+    full_network(state)
+    fill(state.queues["eu-cloud"], None, 32, 3600)
+    decision = route(make_request("g1", org="gemeenten"), "gemeenten", rules, state)
+    assert decision.outcome == "wait" and [r.id for r, _ in state.waiting] == ["g1"]
+    route(make_request("later", arrival=3601), "uitvoering", rules, state)  # an hour later: room again
+    assert state.waiting == []

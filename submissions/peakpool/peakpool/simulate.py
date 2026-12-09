@@ -8,7 +8,7 @@ Fictitious organisations, simulated numbers.
 """
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
 
@@ -18,7 +18,7 @@ from inferentienet.simulate import apply_overlays, make_chunks, scenario_by_id
 
 from peakpool.contract import Request
 from peakpool.plugins.rules import load_rules
-from peakpool.router.route import move_clock, new_state, route
+from peakpool.router.route import move_clock, new_state, route, route_waiting
 
 DAY = datetime(2026, 12, 9)  # a Wednesday
 
@@ -37,20 +37,23 @@ def demand(scenario_id: str) -> list[Request]:
 
 
 def simulate(scenario_id: str, federation: bool) -> dict:
-    """Waits in seconds per group, plus how many requests moved and how many were never run."""
+    """Waits in seconds per group, first decisions, euros paid to eu-cloud, requests that never ran."""
     rules = load_rules()
     state = new_state(rules, DAY)
-    moved = 0
+    outcomes = Counter()
     for request in demand(scenario_id):
-        decision = route(request, request.requesting_org, rules, state, federation)
-        moved += decision.outcome == "federated"
-    move_clock(state, rules, 7 * 86400)  # let everything queued finish
+        outcomes[route(request, request.requesting_org, rules, state, federation).outcome] += 1
+    for to_s in range(86400, 7 * 86400, 900):  # let everything queued or waiting finish
+        move_clock(state, rules, to_s)
+        route_waiting(state, rules, federation)
 
     waits = defaultdict(list)
     for queue in state.queues.values():
         for job in queue.done:
             waits[group(job.request)].append(job.started_s - job.request.arrival_s)
-    return {"waits": waits, "moved": moved}
+    eu_cloud = rules.nodes["eu-cloud"].tariff_eur_per_gpu_hour
+    paid = sum(job.run_s / 3600 * eu_cloud for job in state.queues["eu-cloud"].done)
+    return {"waits": waits, "outcomes": outcomes, "paid_eur": paid, "never_ran": len(state.waiting)}
 
 
 def group(request: Request) -> str:
@@ -78,9 +81,14 @@ def main() -> None:
         )
     total = len(demand(scenario))
     for name, result in (("home only", before), ("PeakPool", after)):
-        run = sum(len(w) for w in result["waits"].values())
-        print(f"\n{name}: {run} of {total} jobs ran, {result['moved']} moved to another node", end="")
-    print()
+        ran = sum(len(w) for w in result["waits"].values())
+        o = result["outcomes"]
+        print(f"\n{name}: {ran} of {total} jobs ran, {result['never_ran']} still waiting at the end")
+        print(
+            f"  first decision: {o['local']} local, {o['federated']} federated, {o['external']} external,",
+            end="",
+        )
+        print(f" {o['wait']} wait; EUR {result['paid_eur']:.2f} paid to eu-cloud")
 
 
 if __name__ == "__main__":
