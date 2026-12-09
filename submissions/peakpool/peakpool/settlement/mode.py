@@ -3,7 +3,7 @@
 own       the requesting organisation ran it on its own node: metering only
 internal  another organisation of the same legal person: no balance change, sub-accounts only
 credits   both participants on the credit track and the requester stays at or above its ondergrens
-money     otherwise, the whole request, at the executor's cost tariff
+money     otherwise, the whole request, at the executor's cost tariff (also every deal in fallback mode)
 external  an external provider: its own price, no credits
 none      refused or still waiting: nothing to settle
 """
@@ -26,6 +26,8 @@ def settlement_mode(record: LogRecord, rules: Rules, ledger: Ledger, credits: fl
     requester, executor = record.participant, record.executing_participant
     if requester == executor:
         return "internal", f"same legal person ({requester}): sub-accounts only, no balance change"
+    if rules.params["switches"]["settlement_mode"] == "fallback":
+        return "money", "fallback mode (lawyer question 1): money between separate legal persons"
     tracks = (rules.participants[requester].track, rules.participants[executor].track)
     if tracks != ("credit", "credit"):
         return "money", f"tracks {tracks[0]} / {tracks[1]}: at least one side on the money track"
