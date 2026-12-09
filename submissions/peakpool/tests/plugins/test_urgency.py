@@ -45,7 +45,9 @@ def test_min_gain_per_urgency(rules):
     assert urgency.gain_is_enough("batch", 599, rules)[0] is False
     assert urgency.gain_is_enough("interactief", 2, rules)[0] is True
     assert urgency.gain_is_enough("interactief", 1.5, rules)[0] is False
-    assert urgency.gain_is_enough("kritiek", 10_000, rules)[0] is False
+    assert (
+        urgency.gain_is_enough("kritiek", 0, rules)[0] is True
+    )  # only reached under the missing-model exception
 
 
 def test_kritiek_stays_home_when_own_model_exists(rules):
