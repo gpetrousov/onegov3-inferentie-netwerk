@@ -10,7 +10,7 @@ The "10 times" ratio appears in commercial API prices, but that is a pricing dec
 
 ## Table
 
-Values in credits (normalised H100-hours) per 1M tokens. "Measured" means the card at full load in the benchmark. "Proposed" means the measurement multiplied by 3 to reflect real node operation.
+Values in credits per 1M tokens. One credit is one GPU-hour on the starter's reference GPU (speed factor 1.0), and the table uses the H100 as that reference card. "Measured" means the card at full load in the benchmark. "Proposed" means the measurement multiplied by 3 to reflect real node operation.
 
 | Model class | Basis (model, source) | Input measured | Output measured | Input proposed | Output proposed | Earlier draft (input / output) | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -33,13 +33,13 @@ NVIDIA publishes throughput for several combinations of input and output length.
 4. Multiply by 1M tokens and divide by 3,600 seconds to get H100-hours per 1M tokens.
 5. Embeddings: 1,240 texts of 512 tokens per second, about 635,000 tokens per second on one H100.
 
-**Why a multiplier of 3.** The benchmark loads the card to its limit: all requests queue at once, they have the same length, and precision is FP8. In a real network requests arrive unevenly, interactive tasks have a latency limit, and many nodes run in BF16, about 1.5 to 2 times slower than FP8. The multiplier of 3 is our estimate, not a measurement; a reasonable range is 2 to 5. It is set once for all models, and the quarterly review from the network's own log replaces it with real figures.
+**Why a multiplier of 3.** The benchmark loads the card to its limit: all requests queue at once, they have the same length, and precision is FP8. In a real network requests arrive unevenly, interactive tasks have a latency limit, and many nodes run in BF16, about 1.5 to 2 times slower than FP8. The multiplier of 3 is our estimate, not a measurement; a reasonable range is 2 to 5. It is set once for all models. The quarterly review moves it toward the network's own measured figures, by at most 20% per quarter.
 
 Idle GPU time is not part of the credits. The cost tariff covers it through the 60% utilisation norm, so the multiplier must not compensate for idle time a second time.
 
 ## Check against market prices
 
-In euros, the table comes out below commercial API prices. For the conversion we use SURF's H100 hourly price of about 3.26 euro excluding VAT, inside the European rental range of 2.50 to 3.20 US dollars per hour ([Lyceum](https://lyceum.technology/magazine/renting-an-h100-by-the-hour-in-europe-what-it-actually-costs/), as of 1 October 2026).
+In euros, the table comes out below commercial API prices. For the conversion we use SURF's H100 hourly price of about 3.26 euro excluding VAT. That is somewhat above the European rental range of 2.50 to 3.20 US dollars per hour, about 2.20 to 2.80 euro ([Lyceum](https://lyceum.technology/magazine/renting-an-h100-by-the-hour-in-europe-what-it-actually-costs/), as of 1 October 2026).
 
 | Model | Our table, euro per 1M (input / output) | Earlier draft, euro (input / output) | [Scaleway](https://scaleway.com/en/pricing/model-as-a-service), euro per 1M (input / output) |
 | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ The biggest uncertainty is the multiplier of 3, not the benchmarks. If it is rea
 - **Meaning of the NVIDIA figure.** The page does not say directly that only output tokens are counted. We checked this against the physical limit of the card, but it is an inference.
 - **Long documents cost more.** With 5,000 input tokens, the real cost on the 8B model is about 45% above the simple formula. We name it and leave it to the quarterly review.
 - **The A100 factor.** SURF's 0.67 describes general compute. The A100 has no FP8, so for inference it is more likely half as strong as an H100. This does not affect credits for tokens, but it does affect the limit based on opened capacity and the cost tariff.
-- **Answer to "where do the numbers come from":** "The starting factors come from NVIDIA's published H100 measurements, with a margin for real load. After one quarter, the network's own data from the log replaces them."
+- **Answer to "where do the numbers come from":** "The starting factors come from NVIDIA's published H100 measurements, with a margin for real load. Every quarter, the network's own data from the log moves them toward measured values, by at most 20% per quarter."
 
 ## Sources
 
