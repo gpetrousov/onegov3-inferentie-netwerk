@@ -42,10 +42,10 @@ def simulate(scenario_id: str, federation: bool) -> dict:
     state = new_state(rules, DAY)
     outcomes = Counter()
     for request in demand(scenario_id):
+        retry_until(state, rules, federation, request.arrival_s, step_s=60)
         outcomes[route(request, request.requesting_org, rules, state, federation).outcome] += 1
-    for to_s in range(86400, 7 * 86400, 900):  # let everything queued or waiting finish
-        move_clock(state, rules, to_s)
-        route_waiting(state, rules, federation)
+    retry_until(state, rules, federation, 2 * 86400, step_s=60)  # let everything queued or waiting finish
+    retry_until(state, rules, federation, 7 * 86400, step_s=900)
 
     waits = defaultdict(list)
     for queue in state.queues.values():
@@ -54,6 +54,13 @@ def simulate(scenario_id: str, federation: bool) -> dict:
     eu_cloud = rules.nodes["eu-cloud"].tariff_eur_per_gpu_hour
     paid = sum(job.run_s / 3600 * eu_cloud for job in state.queues["eu-cloud"].done)
     return {"waits": waits, "outcomes": outcomes, "paid_eur": paid, "never_ran": len(state.waiting)}
+
+
+def retry_until(state, rules, federation: bool, to_s: float, step_s: float) -> None:
+    """A gateway retries its waiting list every step_s seconds, also between arrivals."""
+    while state.clock_s + step_s < to_s:
+        move_clock(state, rules, state.clock_s + step_s)
+        route_waiting(state, rules, federation)
 
 
 def group(request: Request) -> str:
@@ -72,11 +79,13 @@ def main() -> None:
 
     before, after = simulate(scenario, False), simulate(scenario, True)
     print(f"Scenario {scenario}: waits for a GPU in minutes, home only -> PeakPool (simulated)\n")
-    print(f"{'group':<27}{'jobs':>6}{'mean before':>13}{'mean after':>12}{'p95 before':>12}{'p95 after':>11}")
+    print(
+        f"{'group':<27}{'jobs ran':>12}{'mean bef.':>11}{'mean after':>12}{'p95 before':>12}{'p95 after':>11}"
+    )
     for key in sorted(before["waits"]):
         b, a = before["waits"][key], after["waits"][key]
         print(
-            f"{key:<27}{len(b):>6}{sum(b) / len(b) / 60:>13.1f}{sum(a) / len(a) / 60:>12.1f}"
+            f"{key:<27}{f'{len(b)} / {len(a)}':>12}{sum(b) / len(b) / 60:>11.1f}{sum(a) / len(a) / 60:>12.1f}"
             f"{p95(b) / 60:>12.1f}{p95(a) / 60:>11.1f}"
         )
     total = len(demand(scenario))

@@ -83,5 +83,11 @@ def advance(queue: HomeQueue, node: Node, rules: Rules, from_s: float, to_s: flo
 
 
 def status_of(queue: HomeQueue, node: Node, now: datetime) -> NodeStatus:
-    guests = sum(1 for job in queue.running if job.request.requesting_org != node.owner)
-    return NodeStatus(now, free_gpus=node.gpus - len(queue.running), guest_gpus_in_use=guests)
+    guests = [job.request for job in queue.running if job.request.requesting_org != node.owner]
+    return NodeStatus(
+        now,
+        free_gpus=node.gpus - len(queue.running),
+        guest_gpus_in_use=len(guests),
+        kritiek_guest_gpus_in_use=sum(1 for r in guests if r.urgency == "kritiek"),
+        own_kritiek_waiting=sum(1 for job in queue.queued if job.request.urgency == "kritiek"),
+    )

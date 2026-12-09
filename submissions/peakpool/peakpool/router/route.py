@@ -51,6 +51,14 @@ def route(
         return taken
     request, size_class, _ = taken
 
+    org = request.requesting_org
+    if request.urgency == "kritiek" and not any(n.owner == org for n in rules.nodes.values()):
+        return Decision(
+            "refused",
+            f"{org} has no node of its own (start mode). In start mode a participant keeps its kritiek work "
+            "outside the network (governance.md), so the network does not route this request.",
+        )
+
     todo = [(request, size_class)]
     if request.arrival_s > state.clock_s:  # time passed, so GPUs may have come free
         move_clock(state, rules, request.arrival_s)
@@ -95,8 +103,12 @@ def place(request: Request, size_class: str, rules: Rules, state: State, federat
         claim(decision.node)
         return decision
 
-    if request.urgency == "kritiek":  # TODO #21: missing-model exception and emergency mode
-        return wait_inside("kritiek without room at home", [])
+    exception = ""  # emergency mode is described, not built
+    if request.urgency == "kritiek":
+        may_leave, reason = urgency.kritiek_may_leave(request, size_class, rules)
+        if not may_leave:
+            return wait_inside(reason, [])
+        exception = f"{reason}; "
 
     if not federation:
         return wait_inside("federation off", [])
@@ -110,14 +122,16 @@ def place(request: Request, size_class: str, rules: Rules, state: State, federat
         if decision.outcome == "wait":
             return wait_inside(decision.reason, rejected)
         claim(decision.node)
-        decision.rejected = rejected
+        decision.reason, decision.rejected = exception + decision.reason, rejected
         return decision
 
     provider, reason, external_rejected = external_node(request, size_class, rules, status)
     rejected += external_rejected
     if provider:
         claim(provider)
-        return Decision("external", f"no eligible network node; {reason}", node=provider, rejected=rejected)
+        return Decision(
+            "external", f"{exception}no eligible network node; {reason}", node=provider, rejected=rejected
+        )
 
     # TODO #25: displacement after placement. TODO #18: write the log record.
     return wait_inside("no room in the network", rejected)
