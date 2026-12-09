@@ -52,3 +52,29 @@ def print_statement(statement: dict[str, dict[str, float]], month: str) -> str:
             f"{s['given_hours']:9.3f} {s['income_eur']:11.2f}"
         )
     return "\n".join(lines)
+
+
+def net_invoices(lines: list[MoneyLine]) -> list[dict]:
+    """Fallback mode: both sides invoice gross, only the difference is paid (verrekening), per pair."""
+    pairs: dict[tuple[str, str], float] = {}
+    for line in lines:
+        a, b = sorted((line.payer, line.payee))
+        sign = 1 if line.payer == a else -1  # positive = a owes b
+        pairs[(a, b)] = pairs.get((a, b), 0.0) + sign * line.eur
+    gross = {}
+    for line in lines:
+        gross[(line.payer, line.payee)] = gross.get((line.payer, line.payee), 0.0) + line.eur
+    out = []
+    for (a, b), net in sorted(pairs.items()):
+        payer, payee = (a, b) if net >= 0 else (b, a)
+        out.append(
+            {
+                "between": (a, b),
+                "gross_a_to_b": gross.get((a, b), 0.0),
+                "gross_b_to_a": gross.get((b, a), 0.0),
+                "payer": payer,
+                "payee": payee,
+                "net_eur": abs(net),
+            }
+        )
+    return out

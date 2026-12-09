@@ -15,7 +15,7 @@ from peakpool.plugins.rules import Rules, load_rules
 from peakpool.settlement.credits import credits_for
 from peakpool.settlement.ledger import Ledger
 from peakpool.settlement.mode import settlement_mode
-from peakpool.settlement.money import MoneyLine, money_line, monthly_statement
+from peakpool.settlement.money import MoneyLine, money_line, monthly_statement, net_invoices
 from peakpool.settlement.tariff import compute_tariffs
 
 
@@ -27,6 +27,7 @@ class SettlementResult:
     external_lines: list[dict] = field(default_factory=list)
     modes: dict[str, tuple[str, str]] = field(default_factory=dict)  # request_id -> (mode, reason)
     statement: dict[str, dict[str, float]] = field(default_factory=dict)
+    netting: list[dict] = field(default_factory=list)  # fallback mode only
     turnover: dict[str, float] = field(default_factory=dict)  # credit hours given + received
     simulated: bool = True
 
@@ -81,6 +82,8 @@ def settle(
                 }
             )
     result.statement = monthly_statement(deals, tariffs)
+    if rules.params["switches"]["settlement_mode"] == "fallback":
+        result.netting = net_invoices(result.money_lines)
     return result
 
 
