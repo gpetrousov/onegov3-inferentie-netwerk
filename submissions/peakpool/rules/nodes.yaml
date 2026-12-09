@@ -10,33 +10,38 @@
 #   leased_to              lawyer question 8; stays null unless switches.leased_nodes_allowed is true
 #   keeps_deployer_logs    lawyer question 10; only read if switches.high_risk_log_filter_enabled is true
 #   pauses_this_month      pause statistics, public; the router uses them to break ties
+# Values marked "proposal" are not in governance.md: simulated choices to test. governance.md keeps exact thresholds
+# in this configuration on purpose (Allocation: "The exact thresholds sit in the routing configuration").
 simulated: true
 
-accepted_security_levels: [bio2]
+accepted_security_levels: [bio2]   # the name bio2 is ours; governance.md: every node meets BIO2 and the router checks it
 
 defaults:
   status: active
   security_level: bio2
   reserve_gpus: 0
-  reserve_windows:
+  reserve_windows:                  # the example in governance.md (Lending the reserve): 22:00 to 06:00 and weekends
     hours: [[22, 6]]
     weekends: true
   dedicated_slice: false
   processing_agreements: []
   leased_to: null
   keeps_deployer_logs: false
-  pauses_this_month: 0
+  pauses_this_month: 0              # simulated start value
 
-# Every government node keeps 1 GPU as kritiek reserve (simulated minimum). External sites keep none.
-# ministerie and uitvoering are one legal person but two controllers under the AVG, so they also
-# need a processing agreement between them for vertrouwelijk work.
+# Proposal, not in governance.md: every government node keeps 1 GPU as kritiek reserve (simulated minimum; governance.md
+# says each organisation keeps a reserve, not how large). External sites keep none.
+# Proposal, not in governance.md in so many words: ministerie and uitvoering are one legal person but two controllers
+# under the AVG, so they also need a processing agreement between them for vertrouwelijk work. This is our
+# reading of the data class table (another organisation: with a processing agreement); lawyer question 9.
+# The agreement lists below are simulated, as is which node has a dedicated slice.
 nodes:
   min-rc1:
     reserve_gpus: 1
     processing_agreements: [uitvoering, provincie]
   uvo-rc1:
     reserve_gpus: 1                     # demo step 7a: its kritiek reserve GPU
-    dedicated_slice: true
+    dedicated_slice: true               # simulated: the one node with a dedicated slice (demo step 8)
     processing_agreements: [ministerie, provincie]
   prov-dc1:
     reserve_gpus: 1

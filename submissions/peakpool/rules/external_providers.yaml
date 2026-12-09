@@ -18,12 +18,12 @@ conditions:
   bio2_supplier_terms:    # BIO2 supplier terms with audit right and incident reporting
     {}
 
-# Our own flags per external site (the starter has no field for them).
+# Our own flags per external site (the starter has no field for them). Simulated, not in governance.md.
 providers:
   onderzoek-ai:
     processing_agreement: false
     bio2_supplier_terms: false
-    procurement_contracts: []          # no contract: and it has no zero data retention, so it never gets work
+    procurement_contracts: []          # simulated, no contract: and it has no zero data retention, so it never gets work
   eu-cloud:
     processing_agreement: true         # proposal
     bio2_supplier_terms: true          # proposal
