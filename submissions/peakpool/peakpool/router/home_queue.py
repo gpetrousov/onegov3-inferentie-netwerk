@@ -36,7 +36,7 @@ def usable_gpus(request: Request, node: Node, rules: Rules) -> int:
 
 
 def home_wait_s(request: Request, queue: HomeQueue, node: Node, rules: Rules) -> float:
-    """Estimated wait for a GPU: (work still running + queued work ahead) ÷ usable GPUs.
+    """Estimated wait for a GPU: (work still running + queued work ahead) / usable GPUs.
 
     "Ahead" follows queue_order: urgency first, then arrival. Assumes the work spreads evenly over the GPUs.
     """
