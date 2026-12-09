@@ -7,18 +7,10 @@ Inputs come from tariff_inputs in rules/participants.yaml; components and norm f
 (lawyer question 7). Run `python -m peakpool.settlement.tariff` to print the tariffs.
 """
 
-from pathlib import Path
-
-import yaml
 from inferentienet.model import World, load_world
 
-from peakpool.plugins.rules import RULES_DIR, Rules, load_rules
+from peakpool.plugins.rules import Rules, load_rules
 from peakpool.settlement.capacity import available_hours_per_year
-
-
-def load_tariff_inputs(rules_dir: Path | None = None) -> dict[str, dict]:
-    raw = yaml.safe_load((Path(rules_dir or RULES_DIR) / "participants.yaml").read_text(encoding="utf-8"))
-    return {pid: (row.get("tariff_inputs") or {}) for pid, row in raw["participants"].items()}
 
 
 def tariff_from_inputs(inputs: dict, available_hours: float, rules: Rules) -> float:
@@ -43,7 +35,7 @@ def compute_tariffs(rules: Rules | None = None, inputs: dict | None = None, worl
     """{participant: EUR per normalised GPU-hour, or None without inputs or without own nodes}."""
     rules = rules or load_rules()
     world = world or load_world()
-    inputs = load_tariff_inputs() if inputs is None else inputs
+    inputs = rules.tariff_inputs if inputs is None else inputs
     out = {}
     for pid in rules.participants:
         try:
