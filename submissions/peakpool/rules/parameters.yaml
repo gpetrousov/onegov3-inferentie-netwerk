@@ -9,13 +9,15 @@ ondergrens:                        # negative credit balance limit. Set by: netw
 
 plafond:                           # year-end debt cap. Set by: network council
   share_of_annual_turnover: 0.05   # turnover = hours given + hours received. 0 = full zeroing (fallback)
-  # turnover counts only hours settled in credits (given + received). Hours paid in money (money track,
-  # work below the ondergrens) are left out, because the plafond limits credit debt.
-  # Proposal, not in governance.md, which says only "hours given plus hours received".
+  # Turnover counts every hour between participants, paid in credits or in money (governance.md).
+  # The cap only limits credit debt: a participant without own GPU nodes (start mode) pays in money
+  # only, so it never has credit debt and the plafond does not apply to it.
 
 min_gain_s:                        # a request moves only if it finishes at least this much earlier. Set by: operations team
   interactief: 2                   # seconds
   batch: 600                       # seconds (10 minutes)
+  kritiek: 0                       # proposal: kritiek reaches the node choice only under the missing-model exception;
+                                   # home has no model of the needed class, so any eligible node is a gain
 
 kritiek:
   missing_model_max_host_share: 0.10   # missing-model exception: at most this share of the host's GPUs. Set by: network council
@@ -47,7 +49,7 @@ log:
   retention: until_year_end_reconciliation_approved
   fields: [simulated, request_id, ts, requesting_org, participant, executing_node, executing_participant,
            data_class, urgency, task_type, size_class, model, model_reason, decision, routing_reason,
-           rejected_nodes, tokens_in, tokens_out, executed_share, credits]
+           rejected_nodes, tokens_in, tokens_out, executed_share, credits, energy_kwh]
 
 # Lawyer switches. Each one has the default we build now and what changes if the lawyers say no.
 # Question numbers refer to governance.md, section Questions for the lawyers.

@@ -54,6 +54,11 @@ def test_missing_input_gives_no_tariff(rules):
     assert tariffs["staat"] is None
 
 
+def test_incomplete_inputs_stop_the_run_instead_of_a_silent_none(rules):
+    with pytest.raises(ValueError, match="missing"):
+        compute_tariffs(rules, inputs={"provincie": {**SAMPLE, "staff": None}})
+
+
 def test_every_participant_in_the_register_has_a_tariff(rules):
     """The simulated inputs in rules/participants.yaml are complete (sources: rules/tariff_inputs.md)."""
     tariffs = compute_tariffs(rules)
