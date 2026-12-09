@@ -9,6 +9,9 @@ ondergrens:                        # negative credit balance limit. Set by: netw
 
 plafond:                           # year-end debt cap. Set by: network council
   share_of_annual_turnover: 0.05   # turnover = hours given + hours received. 0 = full zeroing (fallback)
+  # Turnover counts every hour between participants, paid in credits or in money (governance.md).
+  # The cap only limits credit debt: a participant without own GPU nodes (start mode) pays in money
+  # only, so it never has credit debt and the plafond does not apply to it.
 
 min_gain_s:                        # a request moves only if it finishes at least this much earlier. Set by: operations team
   interactief: 2                   # seconds
