@@ -4,9 +4,7 @@ For each record: credits from the token table, the settlement mode, then the led
 line (money), an internal line (same legal person) or an external line. Simulated data only.
 """
 
-import json
 from dataclasses import dataclass, field
-from pathlib import Path
 
 from inferentienet.model import World, load_world
 
@@ -82,14 +80,3 @@ def settle(
             )
     result.statement = monthly_statement(deals, tariffs)
     return result
-
-
-def read_log(path: Path) -> list[LogRecord]:
-    """One JSON object per line, with the LogRecord fields."""
-    fields = set(LogRecord.__dataclass_fields__)
-    lines = Path(path).read_text(encoding="utf-8").splitlines()
-    return [
-        LogRecord(**{k: v for k, v in json.loads(line).items() if k in fields})
-        for line in lines
-        if line.strip()
-    ]

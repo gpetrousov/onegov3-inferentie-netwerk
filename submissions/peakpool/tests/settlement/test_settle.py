@@ -5,8 +5,9 @@ import json
 
 import pytest
 
+from peakpool.log import read_log
 from peakpool.settlement.money import print_statement
-from peakpool.settlement.settle import read_log, settle
+from peakpool.settlement.settle import settle
 
 from .conftest import CORE, OPTIONAL, TARIFFS
 
