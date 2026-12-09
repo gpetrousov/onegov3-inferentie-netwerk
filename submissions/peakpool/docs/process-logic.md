@@ -67,7 +67,7 @@ An external provider is tried only when no eligible node exists in the network. 
 - **Queue.** Urgency class first, arrival order within a class. Settlement track and credit balance never change the order.
 - **Missing-model kritiek from a guest.** Served after the host's own kritiek, within at most 10% of host capacity, counted against the requester's kritiek quota.
 - **Emergency kritiek from a guest.** First among guest work, after the host's own kritiek. Bijzonder still never leaves its owner.
-- **Displacement.** When the owner's intern or openbaar work moves out, the freed home GPU runs the waiting bijzonder work. This is the main relief for fiscal work.
+- **Displacement.** When the owner's intern or openbaar work moves out, the freed home GPU runs the waiting bijzonder work. This is the main relief for fiscal work. Vertrouwelijk work is not displaced. Each time the clock moves, the requesting gateway routes the owner's queued intern and openbaar work again through the steps above, so it moves out once the network (or the owner's external provider) has room. Otherwise it keeps its place in the home queue. Running work never moves. The log line of moved work says "moved out of the home queue (displacement)". <!-- TODO(review #25): this runs at the requesting gateway, not the receiving node; move the bullet to the request flow section. -->
 
 ## Lending the kritiek reserve and the pause rule
 

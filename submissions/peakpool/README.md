@@ -1,6 +1,6 @@
 # PeakPool
 
-Government organisations lend each other spare GPU capacity at peak moments and settle in credits (1 credit = 1 normalised H100 GPU-hour). Sensitive data never moves: when a member is full, its shareable work moves out, so its own GPUs stay free for work that may not leave (displacement).
+Government organisations lend each other spare GPU capacity at peak moments and settle in credits (1 credit = 1 normalised H100 GPU-hour). Sensitive data never moves: when a member is full, its intern and openbaar work moves out, so its own GPUs stay free for work that may not leave (displacement).
 
 **Status: skeleton.** Nothing below is built yet. Everything runs on simulated data and fictitious organisations; no real requests, capacity figures or models are involved.
 

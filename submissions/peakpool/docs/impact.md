@@ -41,8 +41,8 @@ Other numbers from the same runs (piek-uitvoering, naive → coordinated):
 
 `peakpool/impact.py` runs the starter simulator unchanged, with PeakPool's rules added to the starter's coordinated router:
 
-- **Displacement** (governance.md, routing steps 4 and 5). Time-sensitive work that may leave (not `bijzonder`, not `kritiek`) moves to the open site with the earliest expected completion, if that finishes at least the minimum gain (`min_gain_s`) sooner than at home. Receivers keep the starter's protection.
-  TODO(review #68): this rule sits on top of the starter's router; our own router gets displacement in #25.
+- **Displacement** (process-logic.md; governance.md, routing steps 4 and 5). Time-sensitive `intern` and `openbaar` work (not `kritiek`) moves to the open site with the earliest expected completion, if that finishes at least the minimum gain (`min_gain_s`) sooner than at home. Receivers keep the starter's protection.
+  TODO(review #68): this is a second copy of the rule, on the starter's router. It decides when a request arrives, because the starter simulator has no home queue. Our own router (#25, `peakpool/router/route.py`) also takes queued `intern` and `openbaar` work back out of the home queue when the network has room.
 - **Vertrouwelijk rule** (governance.md, point 10). `vertrouwelijk` work runs at another organisation only on a node with a dedicated slice and a processing agreement with the requester (`rules/nodes.yaml`). Otherwise it waits.
 
 ```bash
@@ -55,7 +55,7 @@ python -m peakpool.impact --scenario drukke-dag
 |---|---|---|---|---|
 | piek-uitvoering: uvo-rc1 own users within norm | 35% | 7% | 10% | 7% |
 | piek-uitvoering: Uitvoeringsorganisatie interactive work within norm | 40% | 26% | 29% | 25% |
-| piek-uitvoering: all work within norm | 60% | 52% | 54% | 50% |
+| piek-uitvoering: all work within norm | 60% | 52% | 53% | 50% |
 | drukke-dag: uvo-rc1 own users within norm | 17% | 7% | 10% | 7% |
 | drukke-dag: Uitvoeringsorganisatie interactive work within norm | 31% | 26% | 29% | 25% |
 | Work never finished (chunks) | 0 | 0 | 0 | 156 |

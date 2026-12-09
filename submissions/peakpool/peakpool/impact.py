@@ -3,9 +3,9 @@
 We reuse the starter simulator (tooling/inferentienet/simulate.py) and its coordinated router unchanged.
 PeakPool adds one rule on top, plus the vertrouwelijk rule from rules/nodes.yaml:
 
-  Displacement (governance.md, routing steps 4 and 5). Time-sensitive work that may leave (not bijzonder,
-  not kritiek) moves to the open site with the earliest expected completion, if that finishes at least
-  min_gain_s (rules/parameters.yaml) sooner than at home.
+  Displacement (process-logic.md; governance.md, routing steps 4 and 5). Time-sensitive intern and
+  openbaar work (not kritiek) moves to the open site with the earliest expected completion, if that
+  finishes at least min_gain_s (rules/parameters.yaml) sooner than at home.
   The home GPUs then stay free for bijzonder work, which never leaves.
   Receivers keep the starter's protection (utilisation cap, max_external_share, switching toll).
 
@@ -28,6 +28,7 @@ from inferentienet.model import RELATION_PATH, World, load_world
 from inferentienet.router import route as starter_route
 
 from peakpool.plugins.rules import Rules, load_rules
+from peakpool.router.route import DISPLACEABLE
 
 
 def _may_host_vertrouwelijk(site_id: str, org: str, rules: Rules) -> bool:
@@ -72,16 +73,16 @@ def make_route(rules: Rules, vertrouwelijk_rule: bool = True):
             best = min(options, key=lambda c: (c.expected_s, c.cost_eur, c.site))
             return _move(decision, best, tier, "vertrouwelijk needs a dedicated slice and an agreement")
 
-        # Displacement applies only to time-sensitive work that may leave and that the starter keeps home.
+        # Displacement applies only to time-sensitive intern and openbaar work that the starter keeps home.
         if (
             tier.objective != "time"
             or req.tier == "kritiek"
-            or req.data_class == "bijzonder"
+            or req.data_class not in DISPLACEABLE
             or decision.relation != "eigen"
         ):
             return decision
-        # TODO(review #68): this is displacement on top of the starter's router, a second copy of the rule;
-        # our own router gets it in #25.
+        # TODO(review #68): a second copy of displacement, on the starter's router. It decides at arrival,
+        # because the starter has no home queue; our router (#25, router/route.py) also moves queued work.
         home = next(c for c in decision.candidates if c.site == decision.site)
         min_gain = rules.params["min_gain_s"][req.tier]
         movers = [
