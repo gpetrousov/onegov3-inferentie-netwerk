@@ -13,11 +13,17 @@ from peakpool.plugins.rules import Rules
 from peakpool.settlement.ledger import Ledger
 
 EXECUTED = ("local", "federated", "external")
+NOT_EXECUTED = ("wait", "refused")
 
 
 def settlement_mode(record: LogRecord, rules: Rules, ledger: Ledger, credits: float) -> tuple[str, str]:
-    if record.decision not in EXECUTED or record.executing_node is None:
+    if record.decision in NOT_EXECUTED:
         return "none", f"decision {record.decision}: nothing executed"
+    if record.decision not in EXECUTED:  # fail closed: a typo must not make work free
+        raise ValueError(f"{record.request_id}: unknown decision {record.decision!r}, expected one of "
+                         f"{EXECUTED + NOT_EXECUTED}")
+    if record.executing_node is None:
+        raise ValueError(f"{record.request_id}: decision {record.decision} without executing_node")
     if record.decision == "external":
         return "external", "external provider: its own price under the requester's contract, no credits"
     node = rules.nodes[record.executing_node]

@@ -1,6 +1,6 @@
 """Year-end rule (governance.md, Year-end rule). Pure function, simulated data only.
 
-For each debtor: cap = plafond x annual turnover (hours given + hours received). Debt above the cap is
+For each debtor: cap = plafond x annual turnover (credit hours given + received). Debt above the cap is
 split over the creditors pro rata to their positive balances and paid in money at each creditor's tariff;
 the creditors' balances go down by the same hours. Debt up to the cap carries over. A leaving participant
 settles its whole balance. plafond 0 (lawyer question 6 fallback) means full zeroing.

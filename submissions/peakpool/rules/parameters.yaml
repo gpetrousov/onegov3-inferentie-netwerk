@@ -9,6 +9,9 @@ ondergrens:                        # negative credit balance limit. Set by: netw
 
 plafond:                           # year-end debt cap. Set by: network council
   share_of_annual_turnover: 0.05   # turnover = hours given + hours received. 0 = full zeroing (fallback)
+  # turnover counts only hours settled in credits (given + received). Hours paid in money (money track,
+  # work below the ondergrens) are left out, because the plafond limits credit debt.
+  # Proposal, not in governance.md, which says only "hours given plus hours received".
 
 min_gain_s:                        # a request moves only if it finishes at least this much earlier. Set by: operations team
   interactief: 2                   # seconds

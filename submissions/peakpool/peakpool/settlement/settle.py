@@ -28,7 +28,7 @@ class SettlementResult:
     modes: dict[str, tuple[str, str]] = field(default_factory=dict)  # request_id -> (mode, reason)
     statement: dict[str, dict[str, float]] = field(default_factory=dict)
     netting: list[dict] = field(default_factory=list)  # fallback mode only
-    turnover: dict[str, float] = field(default_factory=dict)  # credit hours given + received
+    turnover: dict[str, float] = field(default_factory=dict)  # credit hours only (parameters.yaml)
     simulated: bool = True
 
 
@@ -45,6 +45,9 @@ def settle(
     result = SettlementResult(balances=ledger.balances, turnover={p: 0.0 for p in rules.participants})
     deals = []
     for r in records:
+        # fail closed: executed government work without a size class cannot be metered
+        if r.decision in ("local", "federated") and not r.size_class:
+            raise ValueError(f"{r.request_id}: {r.decision} without size_class, cannot count credits")
         # pause rule: the guest pays only for the executed share of the request
         credits = (
             credits_for(r.size_class, r.tokens_in, r.tokens_out) * r.executed_share if r.size_class else 0.0
