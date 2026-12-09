@@ -2,6 +2,10 @@
 
 For each record: credits from the token table, the settlement mode, then the ledger (credits), a money
 line (money), an internal line (same legal person) or an external line. Simulated data only.
+
+TODO(review #65): the year-end rule (settlement/year_end.py) is not called here yet.
+TODO(review #65): external lines carry no amount; governance.md (External capacity) has the buyer pay the
+provider's own price and charge it on at that price.
 """
 
 from dataclasses import dataclass, field
