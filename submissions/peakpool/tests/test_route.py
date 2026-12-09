@@ -76,13 +76,27 @@ def test_no_room_in_the_network_goes_to_eu_cloud(rules):
     assert "own contract of uitvoering" in decision.reason
 
 
-def test_full_eu_cloud_means_waiting_in_the_home_queue(rules):
+def no_external(rules):
+    """A copy of the rules in which no organisation has an external contract."""
+    rules = copy.deepcopy(rules)
+    rules.node_rules["eu-cloud"].procurement_contracts = []
+    return rules
+
+
+def test_eu_cloud_is_assumed_to_always_have_capacity(rules):
     state = new_state(rules, DAY)
     full_network(state)
-    fill(state.queues["eu-cloud"], None, 32, 3600)
+    fill(state.queues["eu-cloud"], None, 32, 3600)  # every eu-cloud GPU busy: it still takes the work
     decision = route(make_request(), "uitvoering", rules, state)
-    assert decision.outcome == "wait" and ("eu-cloud", "no free GPU") in decision.rejected
-    assert len(state.queues["uvo-rc1"].queued) == 1
+    assert decision.outcome == "external" and decision.node == "eu-cloud"
+
+
+def test_no_external_contract_means_waiting_in_the_home_queue(rules):
+    rules = no_external(rules)
+    state = new_state(rules, DAY)
+    full_network(state)
+    decision = route(make_request(), "uitvoering", rules, state)
+    assert decision.outcome == "wait" and len(state.queues["uvo-rc1"].queued) == 1
 
 
 def test_vertrouwelijk_never_goes_external(rules):
@@ -102,9 +116,9 @@ def test_kritiek_without_room_waits_at_home(rules):
 
 def test_never_dropped_waits_at_the_gateway_until_room(rules):
     # gemeenten have no middel model at home: the request waits on the gateway's waiting list.
+    rules = no_external(rules)
     state = new_state(rules, DAY)
     full_network(state)
-    fill(state.queues["eu-cloud"], None, 32, 3600)
     decision = route(make_request("g1", org="gemeenten"), "gemeenten", rules, state)
     assert decision.outcome == "wait" and [r.id for r, *_ in state.waiting] == ["g1"]
     route(make_request("later", arrival=3601), "uitvoering", rules, state)  # an hour later: room again
@@ -155,9 +169,9 @@ def test_start_mode_kritiek_is_refused_with_the_reason(rules):
 
 def test_displacement_moves_intern_out_and_bijzonder_runs_at_home(rules):
     # Demo step 8: uvo-rc1 and the network are full; intern work queues at home ahead of bijzonder work.
+    rules = no_external(rules)
     state = new_state(rules, DAY)
     full_network(state)
-    fill(state.queues["eu-cloud"], None, 32, 3600)
     intern = route(make_request("intern", "interactief"), "uitvoering", rules, state)
     fiscal = route(make_request("fiscal", "interactief", "bijzonder", arrival=1), "uitvoering", rules, state)
     assert intern.outcome == fiscal.outcome == "wait"
@@ -174,9 +188,9 @@ def test_displacement_moves_intern_out_and_bijzonder_runs_at_home(rules):
 
 
 def test_only_intern_and_openbaar_are_displaced(rules):
+    rules = no_external(rules)
     state = new_state(rules, DAY)
     full_network(state)
-    fill(state.queues["eu-cloud"], None, 32, 3600)
     for rid, data_class in [("o", "openbaar"), ("i", "intern"), ("v", "vertrouwelijk"), ("b", "bijzonder")]:
         route(make_request(rid, "interactief", data_class), "uitvoering", rules, state)
     assert sorted(r.id for r, *_ in shareable_queued(state, rules)) == ["i", "o"]

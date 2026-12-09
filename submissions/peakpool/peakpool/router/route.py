@@ -1,7 +1,7 @@
 """The routing pipeline: one request in, one Decision out, with the reason it went where it went.
 
-Order: intake, own capacity, kritiek (#21), eligible nodes, node choice, slot claim (#26),
-no room in the network (#24). Simulated data only.
+Order: intake, own capacity, kritiek (#21), eligible nodes, node choice, slot claim (#26; a rejected
+claim tries the next node), no room in the network (#24). Simulated data only.
 
 A request is never dropped. It waits in the home queue, or, when home cannot run its model, on the
 waiting list at the home gateway. The waiting list is routed again whenever the clock moves.
@@ -27,6 +27,7 @@ from peakpool.router.fallback import external_node
 from peakpool.router.home_queue import HomeQueue, Job, advance, home_wait_s, start, status_of
 from peakpool.router.intake import intake
 from peakpool.router.own_capacity import own_capacity
+from peakpool.router.slot_claim import claim_slot
 
 Pending = tuple[Request, str, str]  # request, size class, model reason (from intake)
 DISPLACEABLE = ("intern", "openbaar")  # process-logic.md, at the receiving node: displacement
@@ -147,7 +148,7 @@ def place(
             model_reason=model_reason,
         )
 
-    def claim(decision: Decision) -> None:  # stand-in for the slot claim (#26)
+    def claim(decision: Decision) -> None:  # home node or external provider: no slot claim
         start(state.queues[decision.node], job(decision.node, decision), state.clock_s)
 
     def wait_inside(reason: str, rejected: list[tuple[str, str]]) -> Decision:
@@ -178,7 +179,7 @@ def place(
         return wait_inside("federation off", [])
 
     eligible, rejected = eligible_nodes(request, size_class, rules, status)
-    if eligible:
+    while eligible:  # a rejected slot claim falls back to the next node
         wait_s = home_wait_s(request, state.queues[home.id], home, rules)
         decision = choose_node(request, size_class, eligible, wait_s, rules)
         if decision is None:
@@ -186,8 +187,12 @@ def place(
         if decision.outcome == "wait":
             return wait_inside(decision.reason, rejected)
         decision.reason, decision.rejected = exception + decision.reason, rejected
-        claim(decision)
-        return decision
+        node, queue = decision.node, state.queues[decision.node]
+        accepted, reason = claim_slot(job(node, decision), node, queue, rules, now, state.clock_s)
+        if accepted:
+            return decision
+        rejected.append((decision.node, reason))
+        eligible.remove(decision.node)
 
     provider, reason, external_rejected = external_node(request, size_class, rules, status)
     rejected += external_rejected

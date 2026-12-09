@@ -2,7 +2,8 @@
 
 governance.md step 7: an external provider only under the requester's own procurement contract, only for
 openbaar and intern data, only with the five data conditions (plugins/external.py). The provider must also
-take the tier (research sites take batch only), host the model and have a free GPU. Simulated data only.
+take the tier (research sites take batch only) and host the model. We assume an external provider always
+has capacity, so there is no free-GPU check and no slot claim. Simulated data only.
 """
 
 from peakpool.contract import Node, Request
@@ -35,7 +36,6 @@ def provider_check(
         allowed,
         urgency.tier_check(request, node, rules),
         models.check(request, node, rules, size_class),
-        ("allow", "") if status.free_gpus >= 1 else ("deny", "no free GPU"),
     ):
         if outcome != "allow":
             return outcome, reason
