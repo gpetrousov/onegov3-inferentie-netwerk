@@ -19,7 +19,7 @@ Organisations in examples, configuration and the simulation are fictitious roles
 7. **Cost tariff.** Every payment in money between participants is at cost price: the executor’s tariff, or for year-end debt the tariff of each creditor that receives it.
 8. **Limits.** Debt above the plafond, 5% of annual turnover, is paid in money at year end. At the ondergrens, 10% of the capacity opened, further work is paid in money.
 9. **Governance.** A network council with one seat per organisation sets the rules, and an operations team handles daily peaks and emergency mode.
-10. **Data protection.** Bijzonder data never leaves its owner, and vertrouwelijk data only runs on a dedicated MIG slice or GPU. The owner’s non-fiscal work moves out to the network first, which frees its own GPUs for bijzonder work.
+10. **Data protection.** Bijzonder data never leaves its owner, and vertrouwelijk data only runs on a dedicated MIG slice or GPU. The owner’s intern and openbaar work moves out to the network first, which frees its own GPUs for bijzonder work. <!-- TODO(review #25): was "non-fiscal work"; narrowed to intern and openbaar to match process-logic.md and the code. Confirm with Tatiana. -->
 
 ## The three vehicles side by side
 
@@ -96,7 +96,7 @@ Art. 67 AWR forbids disclosing fiscal data, with a closed list of exceptions in 
 4. Data is encrypted in transit and at rest, and the node is wiped in a verifiable way when the lease ends.
 5. Every access is logged in a log the Belastingdienst controls.
 
-Until the lawyers confirm this, the prototype runs fiscal work only on the Belastingdienst’s own sites. The main relief for the Belastingdienst comes from a step that needs no exception: it moves its own non-fiscal work to other participants, which frees its own GPUs for fiscal work.
+Until the lawyers confirm this, the prototype runs fiscal work only on the Belastingdienst’s own sites. The main relief for the Belastingdienst comes from a step that needs no exception: it moves its own intern and openbaar work to other participants, which frees its own GPUs for fiscal work.
 
 ### Procurement, art. 2.24c Aanbestedingswet
 

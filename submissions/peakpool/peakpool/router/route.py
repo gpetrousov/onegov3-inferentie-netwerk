@@ -1,10 +1,14 @@
 """The routing pipeline: one request in, one Decision out, with the reason it went where it went.
 
 Order: intake, own capacity, kritiek (#21), eligible nodes, node choice, slot claim (#26),
-no room in the network (#24); displacement (#25) after placement. Simulated data only.
+no room in the network (#24). Simulated data only.
 
 A request is never dropped. It waits in the home queue, or, when home cannot run its model, on the
 waiting list at the home gateway. The waiting list is routed again whenever the clock moves.
+
+Displacement (#25): whenever the clock moves, the owner's queued intern and openbaar work is routed
+again too, so it moves out when the network has room and the freed home GPUs run its bijzonder work.
+Running work never moves.
 
 The log gets one line per request with its final decision: when the request is refused, or when it
 has run (see peakpool/log.py). A request that waited and then ran at home is logged as local.
@@ -25,6 +29,7 @@ from peakpool.router.intake import intake
 from peakpool.router.own_capacity import own_capacity
 
 Pending = tuple[Request, str, str]  # request, size class, model reason (from intake)
+DISPLACEABLE = ("intern", "openbaar")  # process-logic.md, at the receiving node: displacement
 
 
 @dataclass
@@ -74,7 +79,9 @@ def route(
     todo = [(request, size_class, model_reason)]
     if request.arrival_s > state.clock_s:  # time passed, so GPUs may have come free
         move_clock(state, rules, request.arrival_s)
-        todo, state.waiting = state.waiting + todo, []
+        moved = shareable_queued(state, rules)
+        todo, state.waiting = moved + state.waiting + todo, []
+        return route_in_order(todo, rules, state, federation, moved)[request.id]
     return route_in_order(todo, rules, state, federation)[request.id]
 
 
@@ -86,14 +93,42 @@ def refuse(request: Request, reason: str, rules: Rules, state: State) -> Decisio
 
 def route_waiting(state: State, rules: Rules, federation: bool = True) -> None:
     """Route the waiting list again, e.g. after move_clock with no new request."""
-    todo, state.waiting = state.waiting, []
-    route_in_order(todo, rules, state, federation)
+    moved = shareable_queued(state, rules)
+    todo, state.waiting = moved + state.waiting, []
+    route_in_order(todo, rules, state, federation, moved)
 
 
-def route_in_order(todo: list[Pending], rules: Rules, state: State, federation: bool) -> dict[str, Decision]:
+def shareable_queued(state: State, rules: Rules) -> list[Pending]:
+    """Take the owners' queued intern and openbaar work out of their home queues, to route it again.
+
+    TODO(review #25): moved work may go to the owner's external provider (step 7). We assume the owner's
+    procurement decision for that request still holds when it moves later; governance.md does not say.
+    """
+    taken = []
+    for node_id, queue in state.queues.items():
+        owner = rules.nodes[node_id].owner
+        for job in list(queue.queued):
+            request = job.request
+            if job.decision and request.requesting_org == owner and request.data_class in DISPLACEABLE:
+                queue.queued.remove(job)
+                taken.append((request, job.size_class, job.model_reason))
+    return taken
+
+
+def route_in_order(
+    todo: list[Pending], rules: Rules, state: State, federation: bool, moved: list[Pending] = ()
+) -> dict[str, Decision]:
+    """Place each request in queue order. moved: work taken out of a home queue (displacement)."""
+    moved_ids = {request.id for request, *_ in moved}
     by_id = {pending[0].id: pending for pending in todo}
     ordered = urgency.queue_order([request for request, *_ in todo], rules)
-    return {r.id: place(*by_id[r.id], rules, state, federation) for r in ordered}
+    decisions = {}
+    for r in ordered:
+        decision = place(*by_id[r.id], rules, state, federation)
+        if r.id in moved_ids and decision.outcome in ("federated", "external"):
+            decision.reason = f"moved out of the home queue (displacement); {decision.reason}"
+        decisions[r.id] = decision
+    return decisions
 
 
 def place(
@@ -163,5 +198,4 @@ def place(
         claim(decision)
         return decision
 
-    # TODO #25: displacement after placement.
     return wait_inside("no room in the network", rejected)

@@ -3,7 +3,7 @@ from datetime import datetime
 
 from peakpool.contract import Request
 from peakpool.router.home_queue import HomeQueue, Job, advance, home_wait_s, start
-from peakpool.router.route import new_state, route
+from peakpool.router.route import new_state, route, shareable_queued
 
 DAY = datetime(2026, 12, 9)  # a Wednesday; arrival 0 s is midnight, reserve windows don't matter here
 
@@ -151,3 +151,33 @@ def test_start_mode_kritiek_is_refused_with_the_reason(rules):
         make_request(urgency="kritiek", org="gemeenten"), "gemeenten", no_nodes, new_state(no_nodes, DAY)
     )
     assert decision.outcome == "refused" and "start mode" in decision.reason
+
+
+def test_displacement_moves_intern_out_and_bijzonder_runs_at_home(rules):
+    # Demo step 8: uvo-rc1 and the network are full; intern work queues at home ahead of bijzonder work.
+    state = new_state(rules, DAY)
+    full_network(state)
+    fill(state.queues["eu-cloud"], None, 32, 3600)
+    intern = route(make_request("intern", "interactief"), "uitvoering", rules, state)
+    fiscal = route(make_request("fiscal", "interactief", "bijzonder", arrival=1), "uitvoering", rules, state)
+    assert intern.outcome == fiscal.outcome == "wait"
+
+    del state.queues["prov-dc1"].running[:2]  # prov-dc1 has room again (one GPU above its reserve)
+    route(make_request("later", "interactief", arrival=2), "uitvoering", rules, state)  # the clock moves
+    moved = state.queues["prov-dc1"].running[-1]
+    assert moved.request.id == "intern"
+    assert moved.decision.reason.startswith("moved out of the home queue (displacement)")
+    assert [job.request.id for job in state.queues["uvo-rc1"].queued][0] == "fiscal"  # first at home
+
+    route(make_request("much-later", arrival=3601), "uitvoering", rules, state)  # home GPUs free
+    assert any(job.request.id == "fiscal" for job in state.queues["uvo-rc1"].running)
+
+
+def test_only_intern_and_openbaar_are_displaced(rules):
+    state = new_state(rules, DAY)
+    full_network(state)
+    fill(state.queues["eu-cloud"], None, 32, 3600)
+    for rid, data_class in [("o", "openbaar"), ("i", "intern"), ("v", "vertrouwelijk"), ("b", "bijzonder")]:
+        route(make_request(rid, "interactief", data_class), "uitvoering", rules, state)
+    assert sorted(r.id for r, *_ in shareable_queued(state, rules)) == ["i", "o"]
+    assert sorted(job.request.id for job in state.queues["uvo-rc1"].queued) == ["b", "v"]
