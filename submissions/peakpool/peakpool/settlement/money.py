@@ -15,10 +15,18 @@ class MoneyLine:
 
 def money_line(request_id: str, payer: str, payee: str, credits: float, tariffs: dict) -> MoneyLine:
     """credits x the executor's cost tariff in EUR per normalised GPU-hour."""
-    tariff = tariffs.get(payee)
-    if tariff is None:
-        raise ValueError(f"no cost tariff for {payee}: enter its tariff_inputs in rules/participants.yaml")
+    tariff = tariff_of(payee, tariffs)
     return MoneyLine(request_id, payer, payee, credits, tariff, credits * tariff)
+
+
+def tariff_of(participant: str, tariffs: dict) -> float:
+    """The executor's tariff; a missing one stops the run, it is never priced at 0."""
+    tariff = tariffs.get(participant)
+    if tariff is None:
+        raise ValueError(
+            f"no cost tariff for {participant}: enter its tariff_inputs in rules/participants.yaml"
+        )
+    return tariff
 
 
 def monthly_statement(deals: list[tuple[str, str, float]], tariffs: dict) -> dict[str, dict[str, float]]:
@@ -27,7 +35,7 @@ def monthly_statement(deals: list[tuple[str, str, float]], tariffs: dict) -> dic
     deals: (requester, executor, credits)."""
     out: dict[str, dict[str, float]] = {}
     for requester, executor, credits in deals:
-        eur = credits * (tariffs.get(executor) or 0.0)
+        eur = credits * tariff_of(executor, tariffs)
         r = out.setdefault(
             requester, {"received_hours": 0.0, "cost_eur": 0.0, "given_hours": 0.0, "income_eur": 0.0}
         )

@@ -26,6 +26,7 @@ class Request:
     tokens_out: int
     arrival_s: float = 0.0  # queue order within an urgency class
     max_price_eur: float | None = None  # a filter on nodes, never a priority
+    requests: int = 1  # a bundle of this many requests sharing the tokens, as in the starter's demand
 
 
 @dataclass
@@ -51,7 +52,11 @@ class Decision:
 
 @dataclass
 class LogRecord:
-    """One line of the decision log. Metadata only, never prompts or outputs."""
+    """One line of the decision log, written once the request has run (or was refused).
+
+    Metadata only, never prompts or outputs. Signatures of both gateways and the hash chain are
+    described in governance.md, not built.
+    """
 
     request_id: str
     ts: str
@@ -72,4 +77,5 @@ class LogRecord:
     tokens_out: int = 0
     executed_share: float = 1.0  # below 1 after a pause
     credits: float = 0.0
+    energy_kwh: float = 0.0  # run time x the node's kWh per GPU-hour
     simulated: bool = True

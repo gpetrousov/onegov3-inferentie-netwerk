@@ -24,7 +24,7 @@ def edit(path: Path, change) -> None:
 
 
 def test_rule_files_load(rules):
-    assert rules.params["min_gain_s"] == {"interactief": 2, "batch": 600}
+    assert rules.params["min_gain_s"] == {"interactief": 2, "batch": 600, "kritiek": 0}
     assert set(rules.participants) == {"staat", "provincie", "gemeenten"}
     assert "eu-cloud" in rules.nodes
 

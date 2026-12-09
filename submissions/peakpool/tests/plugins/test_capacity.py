@@ -36,9 +36,16 @@ def test_opened_gpus_round_down(rules):
 def test_admission_demo_step_3(rules):
     r = req()
     allow = capacity.check(r, rules.nodes["prov-dc1"], rules, NodeStatus(WEDNESDAY_10, free_gpus=3))
-    assert allow == ("allow", "admission = min(3 free, 1 opened − 0 in use) = 1")
+    assert allow == ("allow", "admission = min(2 free, 1 opened − 0 in use) = 1")  # 3 free minus 1 reserve
     full = capacity.check(r, rules.nodes["min-rc1"], rules, NodeStatus(WEDNESDAY_10, free_gpus=0))
     assert full == ("deny", "no free capacity opened to the network")
+
+
+def test_guests_never_take_the_kritiek_reserve(rules):
+    """Only the reserve GPU is free: a batch guest is refused, a kritiek guest is let in."""
+    only_reserve = NodeStatus(WEDNESDAY_10, free_gpus=1)
+    assert capacity.check(req(), rules.nodes["uvo-rc1"], rules, only_reserve)[0] == "deny"
+    assert capacity.check(req(urgency="kritiek"), rules.nodes["uvo-rc1"], rules, only_reserve)[0] == "allow"
 
 
 def test_opened_capacity_used_up_by_guests(rules):

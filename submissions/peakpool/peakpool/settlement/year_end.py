@@ -4,9 +4,13 @@ For each debtor: cap = plafond x annual turnover (hours given + hours received).
 split over the creditors pro rata to their positive balances and paid in money at each creditor's tariff;
 the creditors' balances go down by the same hours. Debt up to the cap carries over. A leaving participant
 settles its whole balance. plafond 0 (lawyer question 6 fallback) means full zeroing.
+
+TODO(review #64): governance.md (Leaving the network) settles a leaver's whole balance. Only a leaving
+debtor is settled here; who pays out a leaving creditor is not in the docs yet.
 """
 
 from peakpool.plugins.rules import Rules
+from peakpool.settlement.money import tariff_of
 
 
 def year_end(
@@ -31,9 +35,7 @@ def year_end(
             continue
         for creditor, positive in creditors.items():
             hours = excess * positive / total_positive
-            tariff = tariffs.get(creditor)
-            if tariff is None:
-                raise ValueError(f"no cost tariff for {creditor}")
+            tariff = tariff_of(creditor, tariffs)
             payments.append(
                 {
                     "debtor": debtor,

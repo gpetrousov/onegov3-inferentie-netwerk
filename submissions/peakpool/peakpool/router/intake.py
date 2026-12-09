@@ -31,7 +31,7 @@ def intake(request: Request, gateway_org: str) -> tuple[Request, str, str] | Dec
     if request.data_class not in DATA_CLASSES:
         return Decision("refused", f"data class {request.data_class!r} is missing or unknown (fail closed)")
 
-    size_class = size_class_for(request.task_type, request.tokens_in)
+    size_class = size_class_for(request.task_type, request.tokens_in // request.requests)
     if size_class is None:
         return Decision("refused", f"no model size for task {request.task_type!r} (fail closed)")
 

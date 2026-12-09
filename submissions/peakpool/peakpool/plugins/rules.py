@@ -55,6 +55,7 @@ class Rules:
     accepted_security_levels: list[str]
     participants: dict[str, Participant]
     org_participant: dict[str, str]  # organisation id -> participant id
+    tariff_inputs: dict[str, dict]  # participant id -> yearly cost inputs (participants.yaml), {} if none
     nodes: dict[str, Node]
     node_rules: dict[str, NodeRules]
     model_class: dict[str, str]  # model id -> size class (starter catalogue)
@@ -138,6 +139,7 @@ def load_rules(rules_dir: Path | None = None, world: World | None = None) -> Rul
         accepted_security_levels=node_file["accepted_security_levels"],
         participants=participants,
         org_participant=org_participant,
+        tariff_inputs={pid: row.get("tariff_inputs") or {} for pid, row in register["participants"].items()},
         nodes=nodes,
         node_rules=node_rules,
         model_class={m.id: m.model_class for m in world.network.models.values()},
