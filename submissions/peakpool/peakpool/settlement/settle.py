@@ -29,7 +29,7 @@ class SettlementResult:
     external_lines: list[dict] = field(default_factory=list)
     modes: dict[str, tuple[str, str]] = field(default_factory=dict)  # request_id -> (mode, reason)
     statement: dict[str, dict[str, float]] = field(default_factory=dict)
-    turnover: dict[str, float] = field(default_factory=dict)  # credit hours given + received
+    turnover: dict[str, float] = field(default_factory=dict)  # hours given + received, credits and money
     simulated: bool = True
 
 
@@ -54,8 +54,6 @@ def settle(
         result.modes[r.request_id] = (mode, reason)
         if mode == "credits":
             ledger.apply(r.participant, r.executing_participant, credits)
-            result.turnover[r.participant] += credits
-            result.turnover[r.executing_participant] += credits
             deals.append((r.participant, r.executing_participant, credits))
         elif mode == "money":
             result.money_lines.append(
@@ -82,5 +80,8 @@ def settle(
                     "note": "provider's own price, no credits",
                 }
             )
+    for requester, executor, hours in deals:  # turnover = hours given + hours received (governance.md)
+        result.turnover[requester] += hours
+        result.turnover[executor] += hours
     result.statement = monthly_statement(deals, tariffs)
     return result
