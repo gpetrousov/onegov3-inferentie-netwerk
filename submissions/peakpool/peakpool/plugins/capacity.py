@@ -46,18 +46,28 @@ def check(request: Request, node: Node, rules: Rules, status: NodeStatus) -> tup
     """Admission control at the receiving node for one guest request needing one GPU."""
     nr = rules.node_rules[node.id]
 
-    if request.urgency == "kritiek":
+    if (
+        request.urgency == "kritiek"
+    ):  # only under the missing-model exception: the 10% cap, not the opened share
         if status.own_kritiek_waiting > 0:
             return "wait", "host's own kritiek first"
         cap = math.floor(node.gpus * rules.params["kritiek"]["missing_model_max_host_share"] + 1e-9)
-        if status.kritiek_guest_gpus_in_use >= cap:
-            used = status.kritiek_guest_gpus_in_use
+        used = status.kritiek_guest_gpus_in_use
+        if used >= cap:
             return "wait", f"missing-model kritiek cap reached ({used} of {cap} GPU)"
+        if status.free_gpus < 1:
+            return "wait", "no free GPU"
+        return (
+            "allow",
+            f"missing-model kritiek: {status.free_gpus} free, {used} of {cap} kritiek guest GPU in use",
+        )
 
+    # The host's kritiek reserve is not free for non-kritiek guests (lending it is the exception below).
+    free = status.free_gpus - nr.reserve_gpus
     opened = opened_gpus(node)
-    admission = min(status.free_gpus, opened - status.guest_gpus_in_use)
+    admission = min(free, opened - status.guest_gpus_in_use)
     if admission >= 1:
-        free, in_use = status.free_gpus, status.guest_gpus_in_use
+        in_use = status.guest_gpus_in_use
         return "allow", f"admission = min({free} free, {opened} opened − {in_use} in use) = {admission}"
 
     reserve_left = nr.reserve_gpus - status.reserve_gpus_lent
