@@ -1,6 +1,6 @@
 # Impact: the problem in numbers (starter simulator)
 
-**SIMULATED.** These numbers come from the starter repository's simulator with its own demand file and its own routing rules. They are **not** a measurement of PeakPool. Every organisation is a fictitious role from the starter.
+**SIMULATED.** All numbers come from the starter repository's simulator with its own demand file. The baseline section uses the starter's own routing rules; the last section adds PeakPool's rules. Every organisation is a fictitious role from the starter.
 
 ## What we ran
 
@@ -41,7 +41,8 @@ Other numbers from the same runs (piek-uitvoering, naive → coordinated):
 
 `peakpool/impact.py` runs the starter simulator unchanged, with PeakPool's rules added to the starter's coordinated router:
 
-- **Displacement.** When an organisation's own site would be loaded above 85% (the starter's receiving-protection limit), its time-sensitive work that may leave (not `bijzonder`, not `kritiek`) moves to the open site with the earliest expected completion, if that is sooner than waiting at home. Receivers keep the starter's protection.
+- **Displacement** (governance.md, routing steps 4 and 5). Time-sensitive work that may leave (not `bijzonder`, not `kritiek`) moves to the open site with the earliest expected completion, if that finishes at least the minimum gain (`min_gain_s`) sooner than at home. Receivers keep the starter's protection.
+  TODO(review #68): this rule sits on top of the starter's router; our own router gets displacement in #25.
 - **Vertrouwelijk rule** (governance.md, point 10). `vertrouwelijk` work runs at another organisation only on a node with a dedicated slice and a processing agreement with the requester (`rules/nodes.yaml`). Otherwise it waits.
 
 ```bash

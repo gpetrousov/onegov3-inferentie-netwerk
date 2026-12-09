@@ -3,10 +3,10 @@
 We reuse the starter simulator (tooling/inferentienet/simulate.py) and its coordinated router unchanged.
 PeakPool adds one rule on top, plus the vertrouwelijk rule from rules/nodes.yaml:
 
-  Displacement. When an organisation's own site would be loaded above the receiving-protection limit
-  (policy.yaml, coordination.receiving_protection.max_utilisation), its time-sensitive work that may leave
-  (not bijzonder, not kritiek) moves to the open site with the earliest expected completion, if that is
-  sooner than waiting at home. The home GPUs then stay free for bijzonder work, which never leaves.
+  Displacement (governance.md, routing steps 4 and 5). Time-sensitive work that may leave (not bijzonder,
+  not kritiek) moves to the open site with the earliest expected completion, if that finishes at least
+  min_gain_s (rules/parameters.yaml) sooner than at home.
+  The home GPUs then stay free for bijzonder work, which never leaves.
   Receivers keep the starter's protection (utilisation cap, max_external_share, switching toll).
 
   Vertrouwelijk (governance.md, point 10). It may run at another organisation only on a node with a
@@ -50,7 +50,6 @@ def make_route(rules: Rules, vertrouwelijk_rule: bool = True):
         decision = starter_route(req, snapshots, world, mode="coordinated", exclude=exclude)
         decision.mode = "peakpool"
         tier = world.policy.tiers[req.tier]
-        coord = world.policy.coordination
 
         # Vertrouwelijk: only on a node with a dedicated slice and a processing agreement, else wait.
         if decision.site and not any(
@@ -81,16 +80,17 @@ def make_route(rules: Rules, vertrouwelijk_rule: bool = True):
             or decision.relation != "eigen"
         ):
             return decision
+        # TODO(review #68): this is displacement on top of the starter's router, a second copy of the rule;
+        # our own router gets it in #25.
         home = next(c for c in decision.candidates if c.site == decision.site)
-        if home.utilisation_after <= coord.max_utilisation:
-            return decision
+        min_gain = rules.params["min_gain_s"][req.tier]
         movers = [
             c
             for c in decision.candidates
             if c.eligible
             and c.relation != "eigen"
             and not c.protected
-            and c.expected_s < home.est_delay_s
+            and c.expected_s + min_gain <= home.expected_s
             and allowed(c, req)
         ]
         if not movers:
@@ -100,8 +100,8 @@ def make_route(rules: Rules, vertrouwelijk_rule: bool = True):
             decision,
             best,
             tier,
-            f"displacement: own site would be {home.utilisation_after:.0%} loaded, so this "
-            f"{req.data_class} work moves to {best.site} and frees home GPUs for bijzonder work",
+            f"displacement: {best.site} finishes at least {min_gain:g} s sooner than home, so this "
+            f"{req.data_class} work moves there and frees home GPUs for bijzonder work",
         )
 
     return route
