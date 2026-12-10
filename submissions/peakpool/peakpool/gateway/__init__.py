@@ -38,15 +38,14 @@ from inferentienet.httpjson import JSONHandler, request_json
 
 from peakpool import log
 from peakpool.contract import Request
+from peakpool.occupancy import STATUS_FIELDS, node_row
 from peakpool.plugins import eligibility
-from peakpool.plugins.capacity import NodeStatus, window_open
-from peakpool.plugins.rules import Rules, load_rules, opened_gpus
+from peakpool.plugins.capacity import NodeStatus
+from peakpool.plugins.rules import Rules, load_rules
 from peakpool.router.choose_node import run_s
 from peakpool.router.home_queue import Job, start, status_of
 from peakpool.router.intake import size_class_for
 from peakpool.router.route import move_clock, new_state, route, route_waiting
-
-STATUS_FIELDS = [f.name for f in dataclasses.fields(NodeStatus) if f.name != "now"]
 
 
 def tokens(body: dict) -> tuple[int, int]:
@@ -210,25 +209,11 @@ class Gateway:
         return 202, {"accepted": request.id, "node": self.node, "reason": reason, "simulated": True}, {}
 
     def status(self) -> dict:
+        """The own node's published status: the same row the occupancy table shows."""
         with self.lock:
             move_clock(self.state, self.rules, self.clock())
-            node, queue = self.rules.nodes[self.node], self.state.queues[self.node]
-            nr = self.rules.node_rules[self.node]
-            st = status_of(queue, node, self.now())
-            fields = {k: getattr(st, k) for k in STATUS_FIELDS}
-            return {
-                "org": self.org,
-                "simulated": True,
-                "nodes": {
-                    self.node: {
-                        **fields,
-                        "gpus": node.gpus,
-                        "capacity_opened_gpus": opened_gpus(node),
-                        "reserve_window_open": window_open(self.now(), nr.reserve_hours, nr.reserve_weekends),
-                        "queue_length": len(queue.queued),
-                    }
-                },
-            }
+            row = node_row(self.node, self.state.queues[self.node], self.rules, self.now())
+            return {"org": self.org, "simulated": True, "nodes": {self.node: row}}
 
     def busy(self, body: dict) -> dict:
         """Demo only: fill GPUs of the own node with the organisation's own work for some seconds."""
