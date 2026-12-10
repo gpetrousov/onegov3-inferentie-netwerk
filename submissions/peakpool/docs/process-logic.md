@@ -47,7 +47,7 @@ flowchart TD
     EM["Emergency mode<br/>declared by a person<br/>described, not built"] -. "kritiek of the affected participant" .-> N
     U -- "interactief or batch" --> N["Check every other participant's node<br/>see the 6 checks below"]
     N --> F{"Any eligible<br/>node?"}
-    F -- "yes" --> G["Pick the earliest expected completion<br/>tie: fewest pauses this month<br/>price only filters: money track max price"]
+    F -- "yes" --> G["Pick the earliest expected completion<br/>tie: fewest pauses this month<br/>price only filters: optional max price"]
     G --> GA{"Gain over waiting at home<br/>at least 2 s interactief,<br/>10 min batch, 0 kritiek?"}
     GA -- "yes" --> S["Claims a slot, the node says yes<br/>runs at the receiving node<br/>a no tries the next eligible node"]
     GA -- "no" --> Q
@@ -97,7 +97,7 @@ flowchart TD
 3. **Security level.** The node has the security level the request needs.
 4. **Model.** The node hosts a model of the needed size.
 5. **Admission.** Room inside the capacity the node opened to the network, see section 2.
-6. **Price.** Only for the money track: the price is under the requester's maximum price, if the requester set one. Price is a filter, never a priority.
+6. **Price.** The price is under the requester's maximum price, if the requester set one. Any requester may set one. Price is a filter, never a priority. The HTTP gateways do not pass a maximum price yet (described, not built).
 
 **High-risk use.** A request with a high-risk label under the AI Act goes only to nodes that keep the logs the deployer needs. Described, not built.
 

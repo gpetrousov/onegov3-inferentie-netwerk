@@ -81,7 +81,7 @@ curl -s localhost:8304/v1/log                 # the log line, once provincie rep
 - `settle()` does not call the year-end rule yet, and an external line carries no amount.
 - The year-end rule settles a leaving debtor only.
 - Both gateways estimate tokens from the text length, about 4 characters per token. No model runs.
-- The maximum price filter works in the router, but the gateways do not take a maximum price yet.
+- Any requester may set a maximum price. The filter works in the router, but the HTTP gateways do not pass it yet.
 - Pause counts per node are simulated values in `rules/nodes.yaml`. They only break ties.
 
 **Described in governance.md, not built**
@@ -98,7 +98,7 @@ curl -s localhost:8304/v1/log                 # the log line, once provincie rep
 - The high-risk log filter (config switch only).
 - A leased node for bijzonder work (config switch only, off).
 - Booking batch work into the next open reserve window.
-- Showing the price before a request is sent.
+- Showing the price before a request is sent, and passing a maximum price through the HTTP gateways.
 - The kritiek quota and its audit, and the quarterly review of the token table.
 - The optional demo steps 7a to 11.
 
