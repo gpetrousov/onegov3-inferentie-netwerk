@@ -220,7 +220,7 @@ Assertions: one row per government node, `uvo-rc1` queue = 1 (B1), `prov-dc1` ru
 
 ## Optional steps (only after the core runs)
 
-Not built yet. Their values are the original proposals, with the decision names of the code. Their times assume fixed durations in reference minutes; the built demo computes durations from the starter's model data, so the times will change when a step is built. TODO(review #6): build the optional steps, or drop them from the pitch.
+Not built yet. Their values are the original proposals, with the decision names of the code. Their times assume fixed durations in reference minutes; the built demo computes durations from the starter's model data, so the times will change when a step is built. <!-- TODO(review #6): build the optional steps, or drop them from the pitch. -->
 
 ### Step 7a. `kritiek` stays home
 

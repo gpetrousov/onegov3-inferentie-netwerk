@@ -130,19 +130,20 @@ class Gateway:
     def tick(self) -> None:
         """Let time pass: finished guest work is reported to its gateway; queued work is routed again."""
         with self.lock:
-            done_before = {n: len(q.done) for n, q in self.state.queues.items()}
             move_clock(self.state, self.rules, self.clock())
-            finished = [job for n, q in self.state.queues.items() for job in q.done[done_before[n] :]]
             route_waiting(self.state, self.rules)
-        for job in finished:
-            if job.request.id in self.callbacks:
-                url = self.callbacks.pop(job.request.id)
-                try:
-                    request_json(
-                        f"{url}/federation/v1/done", {"request_id": job.request.id, "node": self.node}
-                    )
-                except OSError:
-                    pass  # the requesting gateway is gone; nothing to log here
+            # Every finished guest job not reported yet, also one that a status call finished between ticks.
+            reports = [
+                (job.request.id, self.callbacks.pop(job.request.id))
+                for queue in self.state.queues.values()
+                for job in queue.done
+                if job.request.id in self.callbacks
+            ]
+        for request_id, url in reports:
+            try:
+                request_json(f"{url}/federation/v1/done", {"request_id": request_id, "node": self.node})
+            except OSError:
+                pass  # the requesting gateway is gone; nothing to log here
 
     # --- requesting side ------------------------------------------------------------------------------
     def chat(self, body: dict, headers) -> tuple[int, dict, dict]:

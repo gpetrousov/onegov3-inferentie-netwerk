@@ -83,6 +83,7 @@ curl -s localhost:8304/v1/log                 # the log line, once provincie rep
 - Both gateways estimate tokens from the text length, about 4 characters per token. No model runs.
 - Any requester may set a maximum price. The filter works in the router, but the HTTP gateways do not pass it yet.
 - Pause counts per node are simulated values in `rules/nodes.yaml`. They only break ties.
+- Two values in `rules/parameters.yaml` are not read by any code yet: `switches.settlement_frequency` and `log.retention`.
 
 **Described in governance.md, not built**
 
