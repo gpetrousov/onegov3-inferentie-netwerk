@@ -33,6 +33,7 @@ def test_the_core_steps_match_the_demo_script(rules):
     balances = result["settlement"].balances  # step 5
     assert abs(balances["staat"] + 1.0) < 1e-9 and abs(balances["provincie"] - 1.0) < 1e-9
     assert abs(sum(balances.values())) < 1e-9
+    assert "staat: -1.0000 credits (ministerie +0.0000, uitvoering -1.0000)" in report(rules)
 
     rows = result["occupancy"]  # step 6, at 10:05
     assert set(rows) == {"uvo-rc1", "min-rc1", "prov-dc1", "gem-shared"}

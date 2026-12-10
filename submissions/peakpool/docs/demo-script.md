@@ -196,6 +196,7 @@ Input: `B2`, `uitvoering`, `bijzonder`, `batch`, `analyse` (`groot`), 2,000,000 
 | Output | Expected |
 | --- | --- |
 | `balances` | `staat` −1.00, `provincie` +1.00, `gemeenten` 0.00 |
+| Staat sub-accounts | `uitvoering` −1.00, `ministerie` 0.00 (printed next to `staat`) |
 | Sum of balances | **0.00** |
 | `money_lines` | `[]` |
 | `internal_lines` | `[]` |
