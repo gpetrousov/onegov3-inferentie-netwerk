@@ -2,7 +2,7 @@
 
 Government organisations lend each other spare GPU capacity at peak moments and settle in credits (1 credit = 1 normalised H100 GPU-hour). Sensitive data never moves: when a member is full, its intern and openbaar work moves out, so its own GPUs stay free for work that may not leave (displacement).
 
-**Status: prototype.** Routing, gateways, the occupancy table, settlement and the core demo are built. Everything runs on simulated data and fictitious organisations; no real requests, capacity figures or models are involved. TODO(#8): the full list of what is built and what is only described.
+**Status: prototype.** Routing, gateways, the occupancy table, settlement and the core demo are built. Everything runs on simulated data and fictitious organisations; no real requests, capacity figures or models are involved. The full list is in [What is built](#what-is-built-and-what-is-only-described).
 
 ## Layout
 
@@ -55,6 +55,52 @@ curl -s localhost:8303/federation/v1/status   # provincie's node now runs the gu
 python -m peakpool.occupancy                  # every node in one table: load, opened capacity, guest work
 curl -s localhost:8304/v1/log                 # the log line, once provincie reports the work done
 ```
+
+## What is built and what is only described
+
+[governance.md](governance.md) is the spec. This list says which of its rules run as code. Everything runs on simulated data.
+
+**Built**
+
+| Part | Where |
+|---|---|
+| Routing pipeline: intake with fail closed, model size from the task type, own capacity first, the kritiek rule with the missing-model exception and its 10% cap, eligible nodes, node choice by earliest completion with a minimum gain (2 s interactief, 10 min batch, 0 s kritiek), slot claim, external provider, home queue. A request is never dropped | `peakpool/router/` |
+| Displacement: when the clock moves, the requesting gateway routes the owner's queued intern and openbaar work again. Vertrouwelijk and bijzonder work keep their place, and running work never moves | `peakpool/router/route.py` |
+| Slot claim as a simple yes or no from the receiving node. An external provider is assumed to always have capacity, so it gets no slot claim and no free-GPU check | `peakpool/router/slot_claim.py` |
+| Admission at the receiving node: capacity opened to the network, the kritiek reserve, reserve windows for lent reserve (batch only) | `peakpool/plugins/capacity.py` |
+| Gateways over HTTP, asynchronous: `202` with the routing decision, slot claim answered `202` or `429`, the receiving gateway reports finished work and the requesting gateway writes the log line | `peakpool/gateway/` |
+| Occupancy table, from the same status the router uses. External providers are not shown | `peakpool/occupancy.py` |
+| Metadata-only log line per request, with credits from the token table and energy in kWh | `peakpool/log/` |
+| Settlement: credits, cost tariff, ledger with the ondergrens, settlement mode per request, money lines and monthly statement, fallback mode, year-end rule, `settle()` | `peakpool/settlement/` |
+| Core demo, steps 0 to 6 of the demo script | `peakpool/demo.py`, [docs/demo-script.md](docs/demo-script.md) |
+| Impact in the starter simulator (simulated) | `peakpool/impact.py`, [docs/impact.md](docs/impact.md) |
+
+**Simplified in the prototype**
+
+- The ondergrens is computed once, not every quarter, because the prototype simulates one day.
+- `settle()` does not call the year-end rule yet, and an external line carries no amount.
+- The year-end rule settles a leaving debtor only.
+- Both gateways estimate tokens from the text length, about 4 characters per token. No model runs.
+- The maximum price filter works in the router, but the gateways do not take a maximum price yet.
+- Pause counts per node are simulated values in `rules/nodes.yaml`. They only break ties.
+
+**Described in governance.md, not built**
+
+- Publishing capacity slots in advance (the slot claim itself is built).
+- Signing and hash-chaining of the log, and comparing the token counts of both gateways.
+- Dedicated MIG slicing. Vertrouwelijk routing checks a config flag only.
+- Gateway authentication (FSC, mutual TLS).
+- Emergency mode.
+- The pause rule.
+- A queue for guest work at the receiving node: a node admits a guest at once or says no.
+- A larger model on request.
+- A call to a real model.
+- The high-risk log filter (config switch only).
+- A leased node for bijzonder work (config switch only, off).
+- Booking batch work into the next open reserve window.
+- Showing the price before a request is sent.
+- The kritiek quota and its audit, and the quarterly review of the token table.
+- The optional demo steps 7a to 11.
 
 ## Licence
 

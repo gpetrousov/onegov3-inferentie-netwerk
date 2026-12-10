@@ -1,6 +1,6 @@
 # Legal vehicles for a government inference network, version 2
 
-Version 2, 6 December 2026, with the Prototype section updated on 9 December 2026. Team PeakPool. Licence: CC BY 4.0.
+Version 2, 6 December 2026, with the Prototype section updated on 10 December 2026. Team PeakPool. Licence: CC BY 4.0.
 >
 > [!NOTE]
 > This is the leading document of the submission. If any other file in this folder differs from it, this document wins. All figures are simulated, every legal position is a hypothesis for the lawyers, and all organisations in examples are fictitious roles.
@@ -133,7 +133,7 @@ Art. 67 AWR forbids disclosing fiscal data, with a closed list of exceptions in 
 4. Data is encrypted in transit and at rest, and the node is wiped in a verifiable way when the lease ends.
 5. Every access is logged in a log the Belastingdienst controls.
 
-Until the lawyers confirm this, the prototype runs fiscal work only on the Belastingdienst’s own sites. The main relief for the Belastingdienst comes from a step that needs no exception: it moves its own intern and openbaar work to other participants, which frees its own GPUs for fiscal work.
+Until the lawyers confirm this, the prototype runs bijzonder work only on its owner’s own nodes. The switch for a leased node exists in the configuration and stays off. The main relief for the Belastingdienst comes from a step that needs no exception: it moves its own intern and openbaar work to other participants, which frees its own GPUs for fiscal work.
 
 ### Procurement, art. 2.24c Aanbestedingswet
 
@@ -170,7 +170,7 @@ The AI Act ([Regulation (EU) 2024/1689](https://eur-lex.europa.eu/eli/reg/2024/1
 The digital omnibus [entered into force on 27 July 2026](https://www.lewissilkin.com/insights/2026/07/27/the-digital-omnibus-on-ai-enters-into-force-today-102nedo). It moved the high-risk obligations for Annex III systems, including law enforcement and access to public services, to 2 December 2027. Recital 59 of the AI Act itself, not of the omnibus, says that AI systems used by tax and customs authorities in administrative proceedings should not be classified as high-risk law enforcement systems. Other enforcement tasks may still be high-risk.
 
 > [!IMPORTANT]
-> **Our position.** A request that belongs to a high-risk use carries a label, and the router only sends it to nodes that keep the logs the deployer needs. The host’s contract obliges it to hand over those logs. The deployer stays responsible for human oversight and, as a public body, for the fundamental rights impact assessment. The network does not take over any of these duties.
+> **Our position.** A request that belongs to a high-risk use carries a label, and the router only sends it to nodes that keep the logs the deployer needs. This filter is described, not built. The host’s contract obliges it to hand over those logs. The deployer stays responsible for human oversight and, as a public body, for the fundamental rights impact assessment. The network does not take over any of these duties.
 
 ### Security, BIO2
 
@@ -219,19 +219,19 @@ Each organisation handles its own kritiek work on its own capacity, from a reser
 
 #### Exception for a missing model
 
-If an organisation has no model of the class that its kritiek task needs on its own nodes, the task may run on a node of another organisation, including one of the same legal person. There it is served after the host’s own kritiek work, within at most 10% of the host’s capacity, and it counts against the requester’s kritiek quota. A shortage of capacity is never a reason for this exception. The work is settled like any other work. The 10% is a proposal to test, and the network council sets it. The exception applies to participants with their own nodes. Municipalities in start mode keep their kritiek work outside the network, as described below.
+If an organisation has no model of the class that its kritiek task needs on its own nodes, the task may run on a node of another organisation, including one of the same legal person. There it is served after the host’s own kritiek work, within at most 10% of the host’s capacity, and it counts against the requester’s kritiek quota. The prototype builds the exception and the 10% cap. The quota is not set yet, so the prototype does not enforce it. A shortage of capacity is never a reason for this exception. The work is settled like any other work. The 10% is a proposal to test, and the network council sets it. The exception applies to participants with their own nodes. Municipalities in start mode keep their kritiek work outside the network, as described below.
 
 #### Municipalities without GPUs
 
-The goal is that municipalities without their own GPUs join collectively through a shared body with a common node, for example a gemeenschappelijke regeling of several municipalities. VNG is not that body, because it does not sign for municipalities. Until then they take part in a start mode: money track only, and their kritiek work stays outside the network.
+The goal is that municipalities without their own GPUs join collectively through a shared body with a common node, for example a gemeenschappelijke regeling of several municipalities. VNG is not that body, because it does not sign for municipalities. Until then they take part in a start mode: money track only, and their kritiek work stays outside the network. In the prototype the gateway refuses a kritiek request from a participant without its own nodes, with that reason.
 
 #### Lending the reserve
 
-In quiet times an owner may lend its reserve to other participants, for batch work only. It does so only inside reserve windows that it declares in advance, for example 22:00 to 06:00 and weekends. Outside those windows the reserve is not lent. The guest pays only for work actually executed, under the normal settlement rules. There is no separate fee for keeping the reserve available, because the reserve exists for the owner’s own kritiek work and the network only uses its idle hours. This is our version of the capaciteitsbeperkingscontract (capacity limitation contract) that the brief cites: the owner declares in advance when its reserve is free. Unlike that contract, it carries no fee, because the reserve exists for the owner’s own kritiek work.
+In quiet times an owner may lend its reserve to other participants, for batch work only. It does so only inside reserve windows that it declares in advance, for example 22:00 to 06:00 and weekends. Outside those windows the reserve is not lent. The guest pays only for work actually executed, under the normal settlement rules. There is no separate fee for keeping the reserve available, because the reserve exists for the owner’s own kritiek work and the network only uses its idle hours. This is our version of the capaciteitsbeperkingscontract (capacity limitation contract) that the brief cites: the owner declares in advance when its reserve is free. Unlike that contract, it carries no fee, because the reserve exists for the owner’s own kritiek work. The prototype builds this as an admission check at the receiving node, with the reserve windows in `rules/nodes.yaml`.
 
 #### Pause rule
 
-When the owner’s own kritiek work arrives on a lent reserve:
+Described, not built. When the owner’s own kritiek work arrives on a lent reserve:
 
 1. The node stops accepting new guest requests and finishes the ones already running. This takes seconds, and no work is lost.
 2. The guest is told at once what is done, what remains and an estimated resume time. The estimate is never a promise.
@@ -241,7 +241,7 @@ When the owner’s own kritiek work arrives on a lent reserve:
 #### Rules against abuse of the pause
 
 - Each node’s pause statistics are public, taken from the signed log. The router uses them as a routing criterion, so nodes that pause often get guest work last.
-- Kritiek labels fall under a quota per participant, because a kritiek label pauses guests and the quota prevents false labels. The labels are audited by the same internal audit that checks the tariff: the Auditdienst Rijk for the Rijk, and the participant’s own auditor for the others. If a node pauses more often than a threshold, for example 5 times a month, the network council reviews it. This threshold is not validated and will be calibrated in the simulation. The network council sets both pause thresholds, 30 minutes and 5 pauses a month, and a change to them is approved by two operators from different organisations.
+- Kritiek labels fall under a quota per participant, because a kritiek label pauses guests and the quota prevents false labels. The labels are audited by the same internal audit that checks the tariff: the Auditdienst Rijk for the Rijk, and the participant’s own auditor for the others. If a node pauses more often than a threshold, for example 5 times a month, the network council reviews it. This threshold is not validated and will be calibrated in the simulation. The network council sets both pause thresholds, 30 minutes and 5 pauses a month, and a change to them is approved by two operators from different organisations. In the prototype only the tie-break is built, on a simulated pause count per node in `rules/nodes.yaml`. The quota, the audit and the review are described, not built.
 
 A request only moves to another site if the gain is above a minimum, which prevents the herd effect the brief warns about. The exact thresholds sit in the routing configuration, not in the convenant, so that they can change without new signatures.
 
@@ -254,14 +254,16 @@ The network does not use bids as in GOPACS. A bid would let price decide who goe
 Each request goes through the same seven steps. The router at the requesting organisation runs them in this order.
 
 1. **Data class.** Every request carries a data class label. A request without one is refused (fail closed).
-2. **Model for the task.** The requester gives a task type. A table in the routing configuration maps each task type to a model size class, and the router uses that class and logs the reason. A requester may ask for a larger model and then pays the credit rate of that model. The table is part of the routing configuration and changes like a threshold.
+2. **Model for the task.** The requester gives a task type. A table in the routing configuration maps each task type to a model size class, and the router uses that class and logs the reason. A requester may ask for a larger model and then pays the credit rate of that model. This request for a larger model is described, not built: the prototype always uses the class from the table. The table is part of the routing configuration and changes like a threshold.
 3. **Own capacity first.** The internal gateway tries the organisation’s own capacity first.
 4. **Eligible network nodes.** Only if there is no room at home, or the expected wait is too long, the external gateway looks at other participants. A node is eligible only if it fits the data class: bijzonder stays at home, except on a leased node under the owner’s control if the lawyers confirm it, and vertrouwelijk only runs on a dedicated MIG slice or GPU. The node must also have the required security level, an open reserve window if the capacity is a lent reserve, and the requested model. Kritiek work stays at home, except when the requester has no model of the needed class, or in emergency mode.
-5. **Choice of node.** Among eligible nodes the router picks the earliest expected completion. A request only moves if the gain is above a minimum per task class. We propose 2 seconds for interactief and 10 minutes for batch work, and both values are proposals to test. Kritiek work only reaches this step under the exception for a missing model, so its minimum gain is 0 seconds. This minimum gain plays the role of the toll on switching that the brief cites from FAIR-Compute. Pause statistics only break ties. Price is not a selection criterion, because the requester pays one network rate in credits wherever the work runs. A participant that pays in money can set a maximum price as a filter. The starter routes batch work to the cheapest site, so in our configuration the batch tier uses the objective time instead of cost. The minimum gain is not our main protection against overload. Admission control at the receiving node is: a node takes work only within the capacity it opened to the network. The minimum gain only has to stop needless moves, so it can stay small.
-6. **Slot confirmation.** The gateway confirms a slot with the receiving node before it sends the request. The node accepts work only within the capacity it opened to the network and within its reserve windows (admission control). So that this adds no delay to interactief work, nodes publish capacity slots in advance and gateways claim them. The prototype builds the claim as a simple yes or no from the receiving node; a no sends the request to the next eligible node. External providers are not claimed, and we assume they always have capacity.
+5. **Choice of node.** Among eligible nodes the router picks the earliest expected completion. A request only moves if the gain is above a minimum per task class. We propose 2 seconds for interactief and 10 minutes for batch work, and both values are proposals to test. Kritiek work only reaches this step under the exception for a missing model, so its minimum gain is 0 seconds. This minimum gain plays the role of the toll on switching that the brief cites from FAIR-Compute. Pause statistics only break ties. Price is not a selection criterion, because the requester pays one network rate in credits wherever the work runs. A participant that pays in money can set a maximum price as a filter. The prototype builds the filter in the router; the gateways do not take a maximum price yet. The starter routes batch work to the cheapest site, so in our configuration the batch tier uses the objective time instead of cost. The minimum gain is not our main protection against overload. Admission control at the receiving node is: a node takes work only within the capacity it opened to the network. The minimum gain only has to stop needless moves, so it can stay small.
+6. **Slot confirmation.** The gateway confirms a slot with the receiving node before it sends the request. The node accepts work only within the capacity it opened to the network and within its reserve windows (admission control). So that this adds no delay to interactief work, nodes publish capacity slots in advance and gateways claim them. Publishing slots in advance is described, not built. The prototype builds the claim as a simple yes or no from the receiving node (`peakpool/router/slot_claim.py`); over HTTP the receiving gateway re-checks its own rules and answers yes or no. A no sends the request to the next eligible node. External providers are not claimed, and we assume they always have capacity.
 7. **No room in the network.** An external commercial provider is used only under the requesting organisation’s own procurement contract and decision, only for openbaar and intern data, and only with the five data conditions. Otherwise the request waits in the home queue. It is never dropped.
 
-At the receiving node, the queue follows the allocation rule: urgency class first, and arrival order within a class. Every routing decision goes into the signed log with its reason: the destination, why it was chosen and which nodes were rejected.
+**Displacement.** Each time the clock moves, the requesting gateway takes its owner’s queued intern and openbaar work out of the home queue and routes it again from step 3. Vertrouwelijk and bijzonder work keep their place, and running work never moves. Work that moves out frees the owner’s own GPUs for work that may not leave. The log line of moved work says “moved out of the home queue (displacement)”. This is built.
+
+At the receiving node, the queue follows the allocation rule: urgency class first, and arrival order within a class. In the prototype the receiving node keeps no queue for guest work: it admits a guest at once or says no. A queue for guests is described, not built. Every routing decision goes into the signed log with its reason: the destination, why it was chosen and which nodes were rejected. The prototype writes this log line, but signing is described, not built.
 
 | Data the router needs | From |
 | --- | --- |
@@ -272,11 +274,11 @@ Coordination is hybrid. The network council sets the common rules, each gateway 
 
 #### Occupancy view
 
-The brief asks for visibility of GPU use per location, as grid operators show grid congestion. Every node already publishes its status for slot booking, so one shared table shows it per node: free capacity, capacity opened to the network, whether a reserve window is open, and queue length. The table reads the same data the router uses, so what people see and what the router decides cannot differ.
+The brief asks for visibility of GPU use per location, as grid operators show grid congestion. Every node already publishes its status for slot booking, so one shared table shows it per node: free capacity, capacity opened to the network, whether a reserve window is open, and queue length. The table reads the same data the router uses, so what people see and what the router decides cannot differ. This is built: `python -m peakpool.occupancy` prints the table. External providers are not in it, because we assume they always have capacity.
 
 #### Scheduling batch work
 
-A batch request that does not need to run now can be booked into a slot in the next open reserve window, for example the window of the Provincie (fictief) that opens at 22:00, instead of waiting in the home queue.
+A batch request that does not need to run now can be booked into a slot in the next open reserve window, for example the window of the Provincie (fictief) that opens at 22:00, instead of waiting in the home queue. Described, not built.
 
 ### Settlement
 
@@ -284,7 +286,7 @@ A batch request that does not need to run now can be booked into a slot in the n
 
 One credit is one normalised GPU-hour on a reference GPU, an NVIDIA H100. Other hardware converts at a fixed rate per card type. As a simulated starting value, one hour on an NVIDIA A100 counts as 0.67 normalised H100-hour, taken from SURF’s accounting weights (128 against 192 SBU, system billing units, per hour). This is likely too high for inference, because the A100 has no FP8 support (an 8-bit number format that speeds up inference). The rate is used for three things: the capacity a participant opens to the network, which is the base for ondergrens, the cost tariff per normalised GPU-hour, and the normalisation of measured GPU time in the quarterly review of the token table.
 
-A participant earns credits only for work it actually executed for another participant, and both gateways sign each entry in the shared log. The requester’s gateway counts the tokens itself, and an entry is signed only when both counts match. Each log entry also records the energy used, from the node’s kWh per GPU-hour, so usage is reported in capacity, time and power, as the brief asks. A node hit by grid congestion lowers the capacity it opens to the network, and admission control does the rest.
+A participant earns credits only for work it actually executed for another participant, and both gateways sign each entry in the shared log. The requester’s gateway counts the tokens itself, and an entry is signed only when both counts match. In the prototype both gateways estimate the tokens the same way, and comparing the counts and signing are described, not built. Each log entry also records the energy used, from the node’s kWh per GPU-hour, so usage is reported in capacity, time and power, as the brief asks. A node hit by grid congestion lowers the capacity it opens to the network, and admission control does the rest.
 
 #### Metering in tokens
 
@@ -367,7 +369,7 @@ In the prototype, the reference GPU of the starter data counts as an H100. The s
 
 #### Quarterly review of the table
 
-Each node reports, per model, its total GPU time and total tokens for the quarter from the signed log. This is measurable at node level even under shared batching. The new factor is the network average of measured GPU-hours per 1M tokens. The input and output rates of a model are both scaled by this same factor, so their ratio stays as in the benchmarks. A factor changes by at most 20% per quarter, is published by the operations team one month before it takes effect, and is approved by the network council in a written procedure without a meeting. Council members have two weeks to object, and the new table takes effect unless a majority of the seats objects. The 20% limit, the one-month notice and the two weeks are proposals to test. A new model gets the provisional factor of the nearest size class until a full quarter of data exists.
+Each node reports, per model, its total GPU time and total tokens for the quarter from the signed log. This is measurable at node level even under shared batching. The new factor is the network average of measured GPU-hours per 1M tokens. The input and output rates of a model are both scaled by this same factor, so their ratio stays as in the benchmarks. A factor changes by at most 20% per quarter, is published by the operations team one month before it takes effect, and is approved by the network council in a written procedure without a meeting. Council members have two weeks to object, and the new table takes effect unless a majority of the seats objects. The 20% limit, the one-month notice and the two weeks are proposals to test. A new model gets the provisional factor of the nearest size class until a full quarter of data exists. The review is described, not built: the prototype uses the table as configuration.
 
 #### One rate per model for the whole network
 
@@ -398,11 +400,11 @@ If actual utilisation was below the norm, the operations team reports it to the 
 
 #### Which tariff applies
 
-Credits use the single network rate per model. Every payment in money is based on the cost tariff of the nodes that executed the work. The money track and the fallback below use the executor’s own tariff. Debt above the cap is paid at the tariff of each creditor that receives a share of it (see the year-end rule). Each provider thus recovers at least its own integrale kostprijs (full cost price), which art. 25i Mededingingswet requires where the exception of art. 25h(2) does not apply. The router shows the price before it sends a request, and a requester can set a maximum price as a routing filter.
+Credits use the single network rate per model. Every payment in money is based on the cost tariff of the nodes that executed the work. The money track and the fallback below use the executor’s own tariff. Debt above the cap is paid at the tariff of each creditor that receives a share of it (see the year-end rule). Each provider thus recovers at least its own integrale kostprijs (full cost price), which art. 25i Mededingingswet requires where the exception of art. 25h(2) does not apply. The router shows the price before it sends a request, and a requester can set a maximum price as a routing filter. Showing the price is described, not built.
 
 #### Negative balance limit
 
-A parameter `ondergrens` (lower limit) caps how far a participant’s credit balance may go below zero. The default is 10% of the capacity the participant opened to the network in a quarter, recalculated every quarter. A participant at the limit can still use the network for batch and interactief work, but that work is paid in money at the executor’s cost tariff on the monthly invoice, as on the money track, so the credit balance never goes below the limit. A request that crosses the limit midway is billed entirely in money. Once the participant gives capacity and its balance is back above the limit, it uses credits again. Kritiek work is not affected, because it runs on the participant’s own reserve. Kritiek work under the exception for a missing model is treated like other work at the limit. An example with simulated numbers: with a limit of −200 credits, a participant at −200 uses 50 more hours, which are invoiced in money.
+A parameter `ondergrens` (lower limit) caps how far a participant’s credit balance may go below zero. The default is 10% of the capacity the participant opened to the network in a quarter, recalculated every quarter. The prototype computes it once, because it simulates a single day. A participant at the limit can still use the network for batch and interactief work, but that work is paid in money at the executor’s cost tariff on the monthly invoice, as on the money track, so the credit balance never goes below the limit. A request that crosses the limit midway is billed entirely in money. Once the participant gives capacity and its balance is back above the limit, it uses credits again. Kritiek work is not affected, because it runs on the participant’s own reserve. Kritiek work under the exception for a missing model is treated like other work at the limit. An example with simulated numbers: with a limit of −200 credits, a participant at −200 uses 50 more hours, which are invoiced in money.
 
 When it later gives 120 hours, its balance rises to −80, and it pays in credits again. There is no direct anchor for 10%. It is not tied to the year-end `plafond`, which uses annual turnover as its base. The limit stays based on the capacity a participant opened, because that measures its ability to repay in hours, and it is proportional to what each participant contributes, as in mutual credit systems. The monthly euro statement shows each participant’s exposure. Weak point: the value is not tested against a real demand shape, and a long peak such as a filing season of the Uitvoeringsorganisatie (fictief) may exceed it. A simulated year can calibrate it (see Calibrating the year-end cap).
 
@@ -410,11 +412,11 @@ When it later gives 120 hours, its balance rises to −80, and it pays in credit
 
 One rule with a parameter `plafond` (cap), expressed as a percentage of the participant’s annual turnover in the network, which is the hours it gave plus the hours it received in that year. This base matches the agentschap analogy in Calibrating the year-end cap. The cap limits debt only. A debt up to the cap carries over to the next year. The part of each debtor’s debt above the cap is split among the participants with a positive balance, pro rata to their balance. The debtor pays each portion in money at the cost tariff of the creditor that receives it, and the creditors’ balances are reduced by the same number of hours. Each creditor thus receives at least its own integrale kostprijs, as art. 25i requires, and the money balances exactly.
 
-The debtor pays a mix of the creditors’ tariffs. This is a small departure from the executor’s tariff, because in a yearly net balance the executor of each hour can no longer be identified. The sum of all balances stays zero. A creditor may stay above the cap. This is safe, because the total of positive balances always equals the total of negative balances, and every negative balance is bounded by `ondergrens` (lower limit). The default cap is 5%. The fallback is a cap of 0, which settles all debt in money and brings every balance back to zero, in case the lawyers reject carry-over. Both values are anchors until a simulated year calibrates them (see Calibrating the year-end cap).
+The debtor pays a mix of the creditors’ tariffs. This is a small departure from the executor’s tariff, because in a yearly net balance the executor of each hour can no longer be identified. The sum of all balances stays zero. A creditor may stay above the cap. This is safe, because the total of positive balances always equals the total of negative balances, and every negative balance is bounded by `ondergrens` (lower limit). The default cap is 5%. The fallback is a cap of 0, which settles all debt in money and brings every balance back to zero, in case the lawyers reject carry-over. Both values are anchors until a simulated year calibrates them (see Calibrating the year-end cap). The prototype builds the rule as a function, which `settle()` does not call yet.
 
 #### Leaving the network
 
-A participant that leaves settles its whole credit balance in money at cost price, as with a plafond of 0. A node that stops publishing its status is no longer eligible, so the rest of the network keeps working.
+A participant that leaves settles its whole credit balance in money at cost price, as with a plafond of 0. The prototype settles only a leaving debtor. Who pays out a leaving creditor is still open. A node that stops publishing its status is no longer eligible, so the rest of the network keeps working.
 
 #### Monthly euro statement
 
@@ -429,7 +431,7 @@ A cap of 0 does not solve the question of the exchange in kind, because it only 
 - Each month, hours received from another legal person are invoiced at the executor’s cost tariff. Both sides invoice the gross amount and only the difference is paid (verrekening). VAT is due on the gross amounts, and municipalities and provinces may be able to reclaim it through the BTW-compensatiefonds (VAT compensation fund).
 - The price is that exchange without money across layers of government is lost. We present this as an honestly named fallback, not as the main option.
 
-**External capacity** is not settled in credits. Whoever bought it pays the provider’s price and charges it on at that price.
+**External capacity** is not settled in credits. Whoever bought it pays the provider’s price and charges it on at that price. The prototype logs external work, but its settlement line carries no amount yet.
 
 > [!WARNING]
 > **Known weak points**
@@ -458,7 +460,7 @@ A threshold change in the routing configuration is a versioned change that two o
 
 ### Emergency mode
 
-A participant hit by an event from a list agreed in advance asks the duty coordinator, a member of the operations team, who switches the network to emergency mode. The list covers events such as a cyber incident, an outage at a participant or a declared government crisis. An ordinary capacity shortage is never a reason, so emergency mode cannot be used to get around the limits on pausing. In emergency mode, guest batch work on other sites pauses. Besides the exception for a missing model, emergency mode is the only exception to the rule that kritiek work stays at home: kritiek work of the affected participant may run on other participants’ capacity. There it goes first among guest work, but after the host’s own kritiek work, so the host keeps its reserve right. Bijzonder data never leaves its owner, even in emergency mode. Emergency mode ends as soon as the event is over, and at the latest automatically after 72 hours. The operations team may extend it once, and any further extension needs the consent of the network council. The council reviews every use afterwards. The 72 hours are a proposal to test.
+Described, not built. A participant hit by an event from a list agreed in advance asks the duty coordinator, a member of the operations team, who switches the network to emergency mode. The list covers events such as a cyber incident, an outage at a participant or a declared government crisis. An ordinary capacity shortage is never a reason, so emergency mode cannot be used to get around the limits on pausing. In emergency mode, guest batch work on other sites pauses. Besides the exception for a missing model, emergency mode is the only exception to the rule that kritiek work stays at home: kritiek work of the affected participant may run on other participants’ capacity. There it goes first among guest work, but after the host’s own kritiek work, so the host keeps its reserve right. Bijzonder data never leaves its owner, even in emergency mode. Emergency mode ends as soon as the event is over, and at the latest automatically after 72 hours. The operations team may extend it once, and any further extension needs the consent of the network council. The council reviews every use afterwards. The 72 hours are a proposal to test.
 
 ### Pause rule and emergency mode are different tools
 
@@ -473,7 +475,7 @@ A participant hit by an event from a list agreed in advance asks the duty coordi
 
 ### The log as a precondition
 
-Every escalation step relies on the routing log, which shows why request X went to site Y. That only works if no party can change the log afterwards. The starter environment keeps the log in memory and does not sign it. We therefore treat a tamper-evident log as a precondition: each gateway signs its entries, entries are chained by hash, and both parties to a request keep a copy.
+Every escalation step relies on the routing log, which shows why request X went to site Y. That only works if no party can change the log afterwards. The starter environment keeps the log in memory and does not sign it. We therefore treat a tamper-evident log as a precondition: each gateway signs its entries, entries are chained by hash, and both parties to a request keep a copy. The prototype writes one metadata-only log line per request. Signing and the hash chain are described, not built.
 
 ### Escalation path
 
@@ -499,7 +501,13 @@ The model already covers the four layers of the European Interoperability Framew
 
 ## Prototype
 
-The prototype runs these rules as code on simulated data. The README in this folder says what is built, how to run it, what is simulated and what is described here but not built. The rules themselves are configuration in `rules/`. Code is published under Apache-2.0, like the starter repository. The rules, the data and this document are published under CC BY 4.0, and material from the starter repository is credited to GovTechNL and contributors, with our changes marked.
+The prototype runs these rules as code on simulated data. The [README](README.md#what-is-built-and-what-is-only-described) in this folder says what is built, how to run it, what is simulated and what is described here but not built. The rules themselves are configuration in `rules/`. Code is published under Apache-2.0, like the starter repository. The rules, the data and this document are published under CC BY 4.0, and material from the starter repository is credited to GovTechNL and contributors, with our changes marked.
+
+### Run it
+
+- **Core demo.** `python -m peakpool.demo` runs steps 0 to 6 of `docs/demo-script.md` with one command, on a fixed simulated clock, so two runs print the same output. The steps show work at home, a refusal without a data class, bijzonder work that stays home, an intern batch request that moves to another organisation, displacement, credits whose balances sum to zero with the Staat’s sub-accounts, and the occupancy table. The optional steps 7a to 11 of the script are not built.
+- **Gateways over HTTP.** `python -m peakpool.gateway --all` starts one gateway per organisation. The README shows the requests to send and how to read the occupancy table and the log.
+- **Measured impact.** `docs/impact.md` gives the commands for the starter simulator and the result below.
 
 ### Link to the starter's fictitious roles
 

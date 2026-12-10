@@ -5,18 +5,16 @@ How PeakPool handles one request, settles it and resolves conflicts, in two diag
 > [!NOTE]
 > **Everything here is a simulation.** Every organisation is a fictitious role from the starter repository, and every number is a simulated default from [rules/](../rules/). The participant `staat` is one fictitious legal person that covers the roles Ministerie (fictief) and Uitvoeringsorganisatie (fictief).
 
-<!-- TODO before submit: compare every dashed box with the README section "Described but not built" and with main (#21 missing-model exception, #26 slot claim, #37 admission queue, #38 pause rule). -->
-
 ## PeakPool
 
 1. **Fail closed.** Every request carries one of four data classes: `openbaar` (public), `intern` (internal), `vertrouwelijk` (confidential) or `bijzonder` (special, for example fiscal data). A request without a data class, or with any other value, is refused.
 2. **Sensitive data stays.** `bijzonder` never leaves its owner. `vertrouwelijk` only runs on a dedicated GPU with a processing agreement. Only `openbaar` and `intern` may go to an external provider.
-3. **Kritiek stays home** on the owner's reserve. It leaves only when the owner has no model of the needed size, or in emergency mode.
+3. **Kritiek stays home** on the owner's reserve. It leaves only when the owner has no model of the needed size, or in emergency mode (described, not built).
 4. **The same queue for everyone.** Urgency class first, then arrival order. Credits and money never buy priority.
 5. **No herd on the free node.** This is our answer to the Braess warning in the brief, with two rules. The receiving node admits guest work only within the capacity it opened to the network, so its own users stay protected. A request leaves home only if it finishes clearly earlier elsewhere, at least 2 seconds for interactief and 10 minutes for batch work, which stops needless moves back and forth.
 6. **Settlement reads only the log.** Credits at one network rate per model, or money at the executor's cost price.
 
-**Occupancy view** (described, not built). Every node publishes its free capacity, the capacity it opened to the network, whether a reserve window is open, and its queue length. One shared table shows this per node, like a grid congestion map. It reads the same data the router uses, so what people see and what the router decides cannot differ.
+**Occupancy view** (built, simulated: `python -m peakpool.occupancy`). Every node publishes its free capacity, the capacity it opened to the network, whether a reserve window is open, and its queue length. One shared table shows this per node, like a grid congestion map. It reads the same status the router uses, so what people see and what the router decides cannot differ. External providers are not in the table, because we assume they always have capacity.
 
 **Measured impact.** Displacement lifts the peaking organisation from 7% to 10% of its own users served on time, and our `vertrouwelijk` rule brings it back to 7%. What this means is in [section 3](#3-displacement-and-its-limit).
 
@@ -33,13 +31,13 @@ How PeakPool handles one request, settles it and resolves conflicts, in two diag
 
 At the gateway of the organisation that sends the request. The gateway sets the requesting organisation itself and never takes it from the client.
 
-**Over HTTP** (`peakpool/gateway`, built, simulated). Each organisation runs one gateway. The requesting gateway answers its client at once with the routing decision (asynchronous: `202`, or `400` when refused). It claims a slot at another organisation's node through that node's gateway, which re-checks its own rules and answers yes or no. When the work is done, the receiving gateway reports it back, and the requesting gateway then writes the log line. Work that runs at home is logged when it is done, the same as in the simulation. The external providers are simulated inside every gateway. <!-- TODO(review #40): the client gets the routing decision, not an OpenAI chat completion; tokens are estimated from the text length (about 4 characters per token) by both gateways. -->
+**Over HTTP** (`peakpool/gateway`, built, simulated). Each organisation runs one gateway. The requesting gateway answers its client at once with the routing decision (asynchronous: `202`, or `400` when refused). It claims a slot at another organisation's node through that node's gateway, which re-checks its own rules and answers yes (`202`) or no (`429`). When the work is done, the receiving gateway reports it back, and the requesting gateway then writes the log line. Work that runs at home is logged when it is done, the same as in the simulation. The external providers are simulated inside every gateway. No model runs: the client gets the routing decision, not a model answer, and both gateways estimate the tokens from the text length, about 4 characters per token. The call to a real model is described, not built. How to run the gateways is in the [README](../README.md#run-the-gateways-simulated).
 
 ```mermaid
 flowchart TD
     A["Request arrives at its own gateway<br/>data class, urgency, task type, estimated tokens"] --> B{"Valid<br/>data class?"}
     B -- "no or missing" --> R["Refused with a reason<br/>fail closed"]
-    B -- "yes" --> C["Task type sets the model size<br/>klein, middel, groot or embedding<br/>a larger model may be asked for, at its own rate"]
+    B -- "yes" --> C["Task type sets the model size<br/>klein, middel, groot or embedding<br/>a larger model on request: described, not built"]
     C --> D{"Free own GPU<br/>with that model?"}
     D -- "yes" --> H["Runs at home"]
     D -- "no" --> U{"Urgency?"}
@@ -56,6 +54,7 @@ flowchart TD
     F -- "no" --> X{"openbaar or intern,<br/>5 data conditions met,<br/>requester's own contract?"}
     X -- "yes" --> E["Runs at an external provider"]
     X -- "no" --> Q
+    Q -. "intern or openbaar of the owner,<br/>each time the clock moves:<br/>routed again (displacement)" .-> D
 
     classDef run fill:#d4edda,stroke:#2e7d32,color:#1b1b1b
     classDef wait fill:#fff3cd,stroke:#b7791f,color:#1b1b1b
@@ -69,12 +68,14 @@ flowchart TD
     class A,B,C,D,U,K,N,F,G,GA,X step
 ```
 
+**Displacement** (built, at the requesting gateway). Each time the clock moves, the requesting gateway takes the owner's queued `intern` and `openbaar` work out of its home queue and routes it again through the steps above. `vertrouwelijk` and `bijzonder` work keep their place. Running work never moves. The effect and its limit are in [section 3](#3-displacement-and-its-limit).
+
 | Data class | At home | On another participant's node | At an external provider | Sharing a GPU with others |
 | --- | --- | --- | --- | --- |
 | `openbaar` (public) | Yes | Yes | Only with all 5 data conditions | Shared batching allowed |
 | `intern` (internal) | Yes | Yes | Only with all 5 data conditions | Shared batching allowed |
 | `vertrouwelijk` (confidential) | Yes | Only on a dedicated GPU or MIG slice, and only with a processing agreement | Never | Never |
-| `bijzonder` (special, for example fiscal data) | Yes | Never. A leased node under the owner's control is a lawyer question, not built | Never | Never |
+| `bijzonder` (special, for example fiscal data) | Yes | Never. A leased node under the owner's control is a lawyer question: a config switch exists and stays off, the node itself is not built | Never | Never |
 
 **The 5 data conditions** that every external provider's contract must meet:
 
@@ -87,7 +88,7 @@ flowchart TD
 <details>
 <summary><b>The 6 checks for a node, kritiek, start mode and batch booking</b> (click to open)</summary>
 
-**Missing-model exception** (rule 3). Kritiek runs at another participant within at most 10% of that host's capacity, and it counts against the requester's kritiek quota. A shortage of capacity is never a reason to use it. Emergency mode is in section 5.
+**Missing-model exception** (rule 3, built). Kritiek runs at another participant within at most 10% of that host's capacity, and it counts against the requester's kritiek quota. The quota is not set yet, so the prototype does not enforce it. A shortage of capacity is never a reason to use it. Emergency mode is in section 5.
 
 **The 6 checks for a node of another participant**, in this order. A node that fails one is rejected, and the log line names the reason.
 
@@ -102,9 +103,9 @@ flowchart TD
 
 **Minimum gain** (rule 5). The gain compares running elsewhere with waiting at home, so a request also leaves when the expected wait at home is too long. Kritiek under the missing-model exception has a minimum gain of 0. The starter routes batch work to the cheapest site; we route every class by time.
 
-**Municipalities in start mode** have no own nodes. They use the money track, and their kritiek work stays outside the network.
+**Municipalities in start mode** have no own nodes. They use the money track, and their kritiek work stays outside the network: the gateway refuses a kritiek request from a participant without own nodes, with that reason.
 
-**Batch that can wait** may book a slot in the next open reserve window, for example 22:00 at the Provincie (fictief), instead of waiting in the home queue.
+**Batch that can wait** may book a slot in the next open reserve window, for example 22:00 at the Provincie (fictief), instead of waiting in the home queue. Described, not built.
 
 </details>
 
@@ -112,21 +113,21 @@ flowchart TD
 
 What the receiving node does with a guest request.
 
-1. **Admission.** Guest work is admitted only on a free GPU inside the capacity the host opened to the network. Batch work may also use the host's lent kritiek reserve, but only inside a reserve window the host declared in advance, for example 22:00 to 06:00 and weekends. Otherwise the work is not admitted, and the router does not pick this node. Before sending, the router claims a slot, and the node answers yes or no against its own current state. A no puts the node on the rejected list, and the router tries the next eligible node, then the external provider, then the home queue. External providers are not claimed, and we assume they always have capacity. Publishing slots in advance is described, not built. There is no fee for keeping the reserve available, because it exists for the host's own kritiek work.
-2. **Queue.** The same order as everywhere (rule 4). The host's own kritiek always goes first. A guest's kritiek comes after it, and only under the missing-model exception or in emergency mode.
-3. **Run.** Both gateways count the tokens and write the log line. The guest pays only for executed work.
+1. **Admission** (built). Guest work is admitted only on a free GPU inside the capacity the host opened to the network. Batch work may also use the host's lent kritiek reserve, but only inside a reserve window the host declared in advance, for example 22:00 to 06:00 and weekends. Otherwise the work is not admitted, and the router does not pick this node. Before sending, the router claims a slot, and the node answers yes or no against its own current state. A no puts the node on the rejected list, and the router tries the next eligible node, then the external provider, then the home queue. External providers are not claimed, and we assume they always have capacity. The slot claim is built as a simple yes or no check (`peakpool/router/slot_claim.py`). Publishing slots in advance is described, not built. There is no fee for keeping the reserve available, because it exists for the host's own kritiek work.
+2. **Queue.** The same order as everywhere (rule 4). The host's own kritiek always goes first. A guest's kritiek comes after it, and only under the missing-model exception or in emergency mode. In the prototype the node keeps no queue for guest work: it admits a guest at once or answers no. A queue for guests at the receiving node is described, not built. That the host's own kritiek goes first is built as an admission check: no guest kritiek is admitted while the host's own kritiek waits.
+3. **Run.** The receiving gateway reports the finished work, and the requesting gateway writes the log line with the credits from the token table. Both gateways estimate the tokens the same way. Comparing the two counts and signing the line are described, not built. The guest pays only for executed work.
 4. **Pause rule** (described, not built). When the host's own kritiek arrives on a lent reserve, the node takes no new guest requests and lets the running ones finish, so no work is lost. The guest is told at once what is done, what remains and an estimated resume time, which is never a promise. If the pause lasts longer than 30 minutes, the router offers to move the rest to another free node.
 
 <details>
 <summary><b>Abuse checks on the pause rule</b> (click to open)</summary>
 
-Kritiek labels fall under a quota per participant and are audited by the internal auditor. Pause counts per node are public and break ties in routing, so nodes that pause often get guest work last. More than 5 pauses a month leads to a review by the network council.
+Kritiek labels fall under a quota per participant and are audited by the internal auditor. Pause counts per node are public and break ties in routing, so nodes that pause often get guest work last. More than 5 pauses a month leads to a review by the network council. In the prototype only the tie-break is built, on a simulated pause count per node in `rules/nodes.yaml`. The quota, the audit and the review are described, not built.
 
 </details>
 
 ## 3. Displacement and its limit
 
-When the owner's site is full, its `intern` and `openbaar` work leaves first, and the freed own GPU runs the waiting `bijzonder` work. `vertrouwelijk` work is not displaced. Each time the clock moves, the requesting gateway routes the owner's queued `intern` and `openbaar` work again through section 1, so it moves out once the network or the owner's external provider has room. Otherwise it keeps its place in the home queue. Running work never moves. The log line of moved work says "moved out of the home queue (displacement)".
+When the owner's site is full, its `intern` and `openbaar` work leaves first, and the freed own GPU runs the waiting `bijzonder` work. `vertrouwelijk` work is not displaced. The requesting gateway does this as part of routing, see [section 1](#1-routing-a-request). Moved work goes out once the network or the owner's external provider has room. Otherwise it keeps its place in the home queue. The log line of moved work says "moved out of the home queue (displacement)".
 
 Measured in the starter's simulator, the share of own users of the peaking organisation served within the norm:
 
@@ -162,6 +163,8 @@ flowchart TD
     class L,W,SL,M,CT step
 ```
 
+**Built** in `peakpool/settlement/`: credits per request, the cost tariff, the ledger with the ondergrens, the settlement mode per request, money lines with the monthly statement, the fallback and the year-end rule. `settle()` reads the log and settles every line. An external line carries no amount yet: the provider's price is described, not built.
+
 **Unit.** 1 credit = 1 GPU-hour on the starter's reference GPU (speed factor 1.0). The token table uses the H100 as that reference card.
 
 **Two prices, two jobs.** Credits use one network rate per model, so a request costs the same wherever it runs and no node gains from inflating its own metering. Every payment in money uses the executor's own cost tariff, so each provider recovers at least its full cost price, as the Wet markt en overheid (Market and Government Act) requires. The tariff comes from one formula for all participants, shown below.
@@ -169,7 +172,7 @@ flowchart TD
 <details>
 <summary><b>Credits per request, token table, cost tariff, calendar, year-end rule and fallback</b> (click to open)</summary>
 
-**One request in credits.** credits = input tokens / 1M × input rate + output tokens / 1M × output rate, at the rate of the model actually used. Both gateways count the tokens, and a log entry is signed only when the two counts match (signing described, not built). A request that would cross the ondergrens is billed in money as a whole. A money line is logged, but not booked in credit balances.
+**One request in credits.** credits = input tokens / 1M × input rate + output tokens / 1M × output rate, at the rate of the model actually used. Both gateways count the tokens, and a log entry is signed only when the two counts match (comparing and signing described, not built). A request that would cross the ondergrens is billed in money as a whole. A money line is logged, but not booked in credit balances.
 
 **Credits per 1M tokens** (simulated, from published H100 benchmarks times 3)
 
@@ -199,12 +202,12 @@ At year end the actual costs feed next year's inputs, and the 60% norm stays. Ut
 | --- | --- |
 | Every request | Routing decision, log line, then a credit line, a money line or an internal line |
 | Every month | Euro statement per participant from the log, with hours received as cost and hours given as income. Invoices for the money track, deals across tracks and work below the ondergrens |
-| Every quarter | Ondergrens recalculated: 10% of the capacity opened. Token table review from measured data: at most 20% change, published 1 month ahead, takes effect unless a majority of the council objects within 2 weeks |
+| Every quarter | Ondergrens recalculated: 10% of the capacity opened (the prototype computes it once, for its one simulated day). Token table review from measured data: at most 20% change, published 1 month ahead, takes effect unless a majority of the council objects within 2 weeks |
 | Every year | Track choice, tariff inputs checked by internal audit, tariff reconciled with the hours actually sold |
 | Year end | Year-end rule, below |
-| Leaving | A participant that leaves settles its whole balance in money at cost price |
+| Leaving | A participant that leaves settles its whole balance in money at cost price. The prototype settles only a leaving debtor |
 
-**Year-end rule.** For each debtor, cap = plafond × annual turnover in the network (hours given plus hours received), with plafond 5% by default. Debt up to the cap carries over. Debt above it is split among the creditors pro rata to their positive balances, and the debtor pays each portion in money at that creditor's cost tariff. The creditor's balance goes down by the same hours, and a creditor may stay above the cap. If the lawyers reject carry-over, plafond 0 settles all debt.
+**Year-end rule** (built as a function in `settlement/year_end.py`, not yet called by `settle()`). For each debtor, cap = plafond × annual turnover in the network (hours given plus hours received), with plafond 5% by default. Debt up to the cap carries over. Debt above it is split among the creditors pro rata to their positive balances, and the debtor pays each portion in money at that creditor's cost tariff. The creditor's balance goes down by the same hours, and a creditor may stay above the cap. If the lawyers reject carry-over, plafond 0 settles all debt.
 
 **Fallback if the lawyers rule the hour-for-hour exchange taxable.** One switch, `settlement_mode = fallback`, shown in the diagram. Credits stay the unit of account and are only used inside `staat`. Track choice, plafond and ondergrens then stop applying.
 
