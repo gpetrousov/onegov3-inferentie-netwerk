@@ -220,7 +220,7 @@ Assertions: one row per government node, `uvo-rc1` queue = 1 (B1), `prov-dc1` ru
 
 ## Optional steps (only after the core runs)
 
-Not built yet. Their values are the original proposals, with the decision names of the code. Their times assume fixed durations in reference minutes; the built demo computes durations from the starter's model data, so the times will change when a step is built. TODO(review #6): build the optional steps, or drop them from the pitch.
+Not built yet. Their values are the original proposals, with the decision names of the code. Their times assume fixed durations in reference minutes; the built demo computes durations from the starter's model data, so the times will change when a step is built. <!-- TODO(review #6): build the optional steps, or drop them from the pitch. -->
 
 ### Step 7a. `kritiek` stays home
 
@@ -252,7 +252,7 @@ Fixture at 14:00: `uvo-rc1` 12 of 12 busy, including its kritiek reserve GPU, wh
 
 ### Step 7b. `kritiek` missing-model exception
 
-This is the example in governance.md (prototype work plan): the Provincie (fictief) has no large model, so its kritiek analysis runs at `uvo-rc1`.
+This step applies the rule in [governance.md, Exception for a missing model](../governance.md#exception-for-a-missing-model): the Provincie (fictief) has no large model, so its kritiek analysis runs at `uvo-rc1`.
 
 Fixture at 14:30: `prov-dc1` hosts no `groot`. `uvo-rc1` has 11 of 12 GPUs busy with own batch work and 1 free; its own kritiek queue is empty; missing-model kritiek guests in use: 0 of 1 (10% of 12 GPUs = 1.2, rounded down to 1). `min-rc1` has 1 free GPU opened. `gem-shared` is free.
 

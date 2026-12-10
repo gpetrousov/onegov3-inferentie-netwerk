@@ -41,6 +41,20 @@ def test_demo_intern_batch_crosses_to_provincie_and_is_logged_when_done(rules):
     assert ["min-rc1", "no free capacity opened to the network"] in line["rejected_nodes"]
 
 
+def test_guest_work_finished_by_a_status_call_is_still_reported(rules):
+    """README walk-through: reading the status between ticks must not lose the done report."""
+    gws, clock = gateways(rules)
+    request_json(f"{gws['uitvoering'].url}/v1/simulate/busy", {"gpus": 12, "seconds": 3600})
+    request_json(f"{gws['ministerie'].url}/v1/simulate/busy", {"gpus": 6, "seconds": 3600})
+    assert send(gws["uitvoering"])[1]["routing"]["node"] == "prov-dc1"
+
+    clock[0] += 3600
+    request_json(f"{gws['provincie'].url}/federation/v1/status")  # finishes the guest job before the tick
+    gws["provincie"].tick()
+    lines = request_json(f"{gws['uitvoering'].url}/v1/log")[1]["log"]
+    assert [line["executing_node"] for line in lines] == ["prov-dc1"]
+
+
 def test_no_data_class_is_refused_and_logged(rules):
     gws, _ = gateways(rules)
     status, body = send(gws["uitvoering"], data_class=None)

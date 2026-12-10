@@ -6,11 +6,11 @@ None of these numbers is in governance.md: it gives only the formula, its compon
 
 Formula (`peakpool/settlement/tariff.py`): tariff = sum of the seven yearly components / (utilisation norm 0.60 × available normalised GPU-hours per year). Available hours = sum over the participant's sites of `gpus × speed_factor × 8760`.
 
-Normalised = the starter's speed_factor, standing in for governance's card-type weights. TODO(review #60): governance.md (Settlement, unit) normalises by card type (H100 = 1.0, A100 = 0.67); the starter has no card types, so the prototype uses `speed_factor`, as the router does for run times.
+Normalised = the starter's speed_factor, standing in for governance's card-type weights. Simplification (review #60): governance.md (Settlement, unit) normalises by card type (H100 = 1.0, A100 = 0.67); the starter has no card types, so the prototype uses `speed_factor`, as the router does for run times.
 
 ## Public figures used
 
-TODO(review #60): the figures and links below come from the PR author and were not verified by the team.
+Not verified (review #60): the figures and links below come from the PR author and were not verified by the team.
 
 | Figure | Value | Source |
 | --- | --- | --- |

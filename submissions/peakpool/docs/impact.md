@@ -42,7 +42,7 @@ Other numbers from the same runs (piek-uitvoering, naive → coordinated):
 `peakpool/impact.py` runs the starter simulator unchanged, with PeakPool's rules added to the starter's coordinated router:
 
 - **Displacement** (process-logic.md; governance.md, routing steps 4 and 5). Time-sensitive `intern` and `openbaar` work (not `kritiek`) moves to the open site with the earliest expected completion, if that finishes at least the minimum gain (`min_gain_s`) sooner than at home. Receivers keep the starter's protection.
-  TODO(review #68): this is a second copy of the rule, on the starter's router. It decides when a request arrives, because the starter simulator has no home queue. Our own router (#25, `peakpool/router/route.py`) also takes queued `intern` and `openbaar` work back out of the home queue when the network has room.
+  This is a second copy of the rule, on the starter's router, so that the numbers stay comparable with the starter's runs. It decides when a request arrives, because the starter simulator has no home queue. Our own router (`peakpool/router/route.py`) also takes queued `intern` and `openbaar` work back out of the home queue when the network has room.
 - **Vertrouwelijk rule** (governance.md, point 10). `vertrouwelijk` work runs at another organisation only on a node with a dedicated slice and a processing agreement with the requester (`rules/nodes.yaml`). Otherwise it waits.
 
 ```bash
