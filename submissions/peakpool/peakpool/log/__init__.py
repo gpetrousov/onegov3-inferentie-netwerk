@@ -16,6 +16,7 @@ from peakpool.contract import LogRecord, Request
 from peakpool.plugins.participants import participant_of
 from peakpool.plugins.rules import Rules
 from peakpool.router.home_queue import Job
+from peakpool.settlement.credits import credits_for
 
 SITES = load_world().network.sites
 
@@ -42,7 +43,7 @@ def ran(job: Job, node_id: str, rules: Rules, day: datetime) -> LogRecord:
         model_reason=job.model_reason,
         tokens_in=request.tokens_in,
         tokens_out=request.tokens_out,
-        credits=0.0,  # TODO: credits_for(size_class, tokens_in, tokens_out) once settlement code lands
+        credits=credits_for(job.size_class, request.tokens_in, request.tokens_out),  # metered, also at home
         energy_kwh=job.run_s / 3600 * SITES[node_id].kwh_per_gpu_hour,
     )
 
