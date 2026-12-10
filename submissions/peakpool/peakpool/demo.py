@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 
 from peakpool.contract import Decision, Request
 from peakpool.occupancy import rows_from_state, table
+from peakpool.plugins.participants import participant_of
 from peakpool.plugins.rules import Rules, load_rules
 from peakpool.router.home_queue import Job, start
 from peakpool.router.route import State, move_clock, new_state, route, route_waiting
@@ -119,6 +120,21 @@ def show_request(request: Request, first: Decision, line) -> list[str]:
     return out
 
 
+def sub_accounts(log, result, rules: Rules) -> dict[str, dict[str, float]]:
+    """Credit balance per role, for participants with more than one role (the Staat and its sub-accounts)."""
+    roles = {}
+    for org, participant in rules.org_participant.items():
+        roles.setdefault(participant, []).append(org)
+    subs = {p: dict.fromkeys(orgs, 0.0) for p, orgs in roles.items() if len(orgs) > 1}
+    for line in log:
+        if result.modes.get(line.request_id, ("",))[0] != "credits":
+            continue
+        for org, sign in ((line.requesting_org, -1), (rules.nodes[line.executing_node].owner, 1)):
+            if participant_of(org, rules) in subs:
+                subs[participant_of(org, rules)][org] += sign * line.credits
+    return subs
+
+
 def report(rules: Rules) -> str:
     with_peakpool, home_only = run(rules), run(rules, federation=False)
     log, first = with_peakpool["log"], with_peakpool["first"]
@@ -134,8 +150,12 @@ def report(rules: Rules) -> str:
 
     result = with_peakpool["settlement"]
     out += ["", f"Step 5. {TITLES[5]}"]
+    subs = sub_accounts(with_peakpool["log"].values(), result, rules)
     for participant, balance in sorted(result.balances.items()):
-        out.append(f"  {participant}: {balance:+.4f} credits")
+        line = f"  {participant}: {balance:+.4f} credits"
+        if participant in subs:
+            line += " (" + ", ".join(f"{org} {v:+.4f}" for org, v in sorted(subs[participant].items())) + ")"
+        out.append(line)
     out.append(f"  sum of balances: {sum(result.balances.values()):.4f}")
     out.append(f"  money lines: {len(result.money_lines)}, internal lines: {len(result.internal_lines)}")
     out.append(f"  SIMULATED: {SIMULATED[5]}")
