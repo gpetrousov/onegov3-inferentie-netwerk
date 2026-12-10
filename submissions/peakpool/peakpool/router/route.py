@@ -16,10 +16,12 @@ has run (see peakpool/log.py). A request that waited and then ran at home is log
 
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from typing import Protocol
 
 from peakpool import log
 from peakpool.contract import Decision, LogRecord, Request
 from peakpool.plugins import urgency
+from peakpool.plugins.capacity import NodeStatus
 from peakpool.plugins.rules import Rules
 from peakpool.router.choose_node import choose_node, hosts, run_s
 from peakpool.router.eligible_nodes import eligible_nodes
@@ -33,17 +35,28 @@ Pending = tuple[Request, str, str]  # request, size class, model reason (from in
 DISPLACEABLE = ("intern", "openbaar")  # process-logic.md, at the receiving node: displacement
 
 
+class Remote(Protocol):
+    """Nodes of other organisations, reached through their gateways (peakpool/gateway)."""
+
+    def statuses(self, now: datetime) -> dict[str, NodeStatus]: ...
+
+    def claim(self, job: Job, node_id: str) -> tuple[bool, str]: ...
+
+
 @dataclass
 class State:
     day: datetime  # midnight of the simulated day; request.arrival_s counts from here
-    queues: dict[str, HomeQueue] = field(default_factory=dict)  # one per node id
+    queues: dict[str, HomeQueue] = field(default_factory=dict)  # one per node id run in this process
     waiting: list[Pending] = field(default_factory=list)  # requests whose home can't run their model
     clock_s: float = 0.0
     log: list[LogRecord] = field(default_factory=list)
+    remote: Remote | None = None  # None: every node runs in this process (simulation, tests)
 
 
-def new_state(rules: Rules, day: datetime) -> State:
-    return State(day, {node_id: HomeQueue() for node_id in rules.nodes})
+def new_state(
+    rules: Rules, day: datetime, nodes: list[str] | None = None, remote: Remote | None = None
+) -> State:
+    return State(day, {node_id: HomeQueue() for node_id in nodes or rules.nodes}, remote=remote)
 
 
 def move_clock(state: State, rules: Rules, to_s: float) -> None:
@@ -137,6 +150,8 @@ def place(
 ) -> Decision:
     now = state.day + timedelta(seconds=state.clock_s)
     status = {n: status_of(q, rules.nodes[n], now) for n, q in state.queues.items()}
+    if state.remote:
+        status |= state.remote.statuses(now)
     home = next(n for n in rules.nodes.values() if n.owner == request.requesting_org)
 
     def job(node_id: str, final: Decision) -> Job:
@@ -187,8 +202,13 @@ def place(
         if decision.outcome == "wait":
             return wait_inside(decision.reason, rejected)
         decision.reason, decision.rejected = exception + decision.reason, rejected
-        node, queue = decision.node, state.queues[decision.node]
-        accepted, reason = claim_slot(job(node, decision), node, queue, rules, now, state.clock_s)
+        node = decision.node
+        if node in state.queues:
+            accepted, reason = claim_slot(
+                job(node, decision), node, state.queues[node], rules, now, state.clock_s
+            )
+        else:
+            accepted, reason = state.remote.claim(job(node, decision), node)
         if accepted:
             return decision
         rejected.append((decision.node, reason))
